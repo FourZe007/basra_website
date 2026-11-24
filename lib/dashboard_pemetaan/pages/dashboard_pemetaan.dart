@@ -118,7 +118,7 @@ class _DashboardPemetaanState extends State<DashboardPemetaan> {
               child: Stack(
                 children: [
                   CircleAvatar(
-                    backgroundImage: NetworkImage('https://flutter.github.io/assets-for-api-docs/assets/widgets/owl.jpg'),
+                    backgroundImage: AssetImage('assets/images/stsj.png'),
                     radius: 20,
                   ),
                   Positioned(

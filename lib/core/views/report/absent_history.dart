@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 import 'package:stsj/core/models/Report/absent_history.dart';
 import 'package:stsj/core/providers/Provider.dart';
@@ -39,6 +40,19 @@ class _AbsentHistoryPageState extends State<AbsentHistoryPage> {
 
   bool isLoading = false;
   bool isHover = false;
+  MenuState? _menuState;
+
+  void _onMenuStateChanged() {
+    if (!mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else {
+      setState(() {});
+    }
+  }
 
   void preprocessingDate() {
     final startDay = selectedRangeDate.start;
@@ -218,10 +232,20 @@ class _AbsentHistoryPageState extends State<AbsentHistoryPage> {
   @override
   void initState() {
     super.initState();
-    final state = Provider.of<MenuState>(context, listen: false);
-    state.resetAbsentHistory();
-    state.loadSipBranches();
     preprocessingDate();
+    _menuState = Provider.of<MenuState>(context, listen: false);
+    _menuState!.resetAbsentHistory(notify: false);
+    _menuState!.addListener(_onMenuStateChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _menuState?.loadSipBranches();
+    });
+  }
+
+  @override
+  void dispose() {
+    _menuState?.removeListener(_onMenuStateChanged);
+    super.dispose();
   }
 
   @override
@@ -253,55 +277,62 @@ class _AbsentHistoryPageState extends State<AbsentHistoryPage> {
     // Build the filter widgets list
     List<Widget> filterWidgets = [
       // Branch
-      Consumer<MenuState>(builder: (context, value, _) {
-        return _filterDropdown(
-          child: SipBranchDropdown(
-            listData: value.getSipBranchNameList,
-            inputan: value.selectedBranch,
-            hint: 'Cabang',
-            handle: state.setSelectedBranch,
-            disable: value.getSipBranchNameList.isEmpty,
-          ),
-          bgColor: value.getSipBranchNameList.isEmpty
-              ? const Color(0xFFE2E8F0)
-              : const Color(0xFFE2E8F0),
-        );
-      }),
+      _filterDropdown(
+        child: SipBranchDropdown(
+          listData: List<String>.from(state.getSipBranchNameList),
+          inputan: state.selectedBranch,
+          hint: 'Cabang',
+          handle: (String val) async {
+            if (mounted) setState(() {});
+            await state.setSelectedBranch(val);
+            if (mounted) setState(() {});
+          },
+          disable: state.getSipBranchNameList.isEmpty,
+        ),
+        bgColor: state.getSipBranchNameList.isEmpty
+            ? const Color(0xFFCBD5E1)
+            : const Color(0xFFE2E8F0),
+      ),
       const SizedBox(width: 8.0, height: 8.0),
 
       // Shop
-      Consumer<MenuState>(builder: (context, value, _) {
-        return _filterDropdown(
-          child: SipShopDropdown(
-            listData: value.getSipShopNameList,
-            inputan: value.selectedShop,
-            hint: 'Toko',
-            handle: state.setSelectedShop,
-            branch: value.selectedBranch,
-            disable: value.getSipShopNameList.isEmpty,
-          ),
-          bgColor: value.getSipShopNameList.isEmpty
-              ? const Color(0xFFCBD5E1)
-              : const Color(0xFFE2E8F0),
-        );
-      }),
+      _filterDropdown(
+        child: SipShopDropdown(
+          listData: List<String>.from(state.getSipShopNameList),
+          inputan: state.selectedShop,
+          hint: 'Toko',
+          handle: (String val) async {
+            if (mounted) setState(() {});
+            await state.setSelectedShop(val);
+            if (mounted) setState(() {});
+          },
+          branch: state.selectedBranch,
+          disable: state.getSipShopNameList.isEmpty,
+        ),
+        bgColor: state.getSipShopNameList.isEmpty
+            ? const Color(0xFFCBD5E1)
+            : const Color(0xFFE2E8F0),
+      ),
       const SizedBox(width: 8.0, height: 8.0),
 
       // Location
-      Consumer<MenuState>(builder: (context, value, _) {
-        return _filterDropdown(
-          child: SipLocationDropdown(
-            listData: value.getSipLocationNameList,
-            inputan: value.selectedLocation,
-            hint: 'Lokasi',
-            handle: state.setSelectedLocation,
-            disable: value.getSipLocationNameList.isEmpty,
-          ),
-          bgColor: value.getSipLocationNameList.isEmpty
-              ? const Color(0xFFCBD5E1)
-              : const Color(0xFFE2E8F0),
-        );
-      }),
+      _filterDropdown(
+        child: SipLocationDropdown(
+          listData: List<String>.from(state.getSipLocationNameList),
+          inputan: state.selectedLocation,
+          hint: 'Lokasi',
+          handle: (String val) async {
+            if (mounted) setState(() {});
+            await state.setSelectedLocation(val);
+            if (mounted) setState(() {});
+          },
+          shop: state.selectedShop,
+          disable: state.getSipLocationNameList.isEmpty,
+        ),
+        bgColor: state.getSipLocationNameList.isEmpty
+            ? const Color(0xFFCBD5E1)
+            : const Color(0xFFE2E8F0),
+      ),
       const SizedBox(width: 8.0, height: 8.0),
 
       // Salesman autocomplete

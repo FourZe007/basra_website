@@ -4,10 +4,106 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stsj/core/cleanArc/dashboard_service/pages/service_dialog_filter.dart';
+import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/dashboard-fixup/pages/fpm_dialog_filter.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/router/router_const.dart';
+
+enum _DashboardDialogType { none, serviceFilter, fpmFilter }
+
+class _DashboardMenuEntry {
+  final String accessCode;
+  final String imagePath;
+  final String label;
+  final String route;
+  final _DashboardDialogType dialogType;
+
+  const _DashboardMenuEntry({
+    required this.accessCode,
+    required this.imagePath,
+    required this.label,
+    required this.route,
+    this.dialogType = _DashboardDialogType.none,
+  });
+}
+
+final List<_DashboardMenuEntry> _dashboardEntries = [
+  _DashboardMenuEntry(
+    accessCode: '000',
+    imagePath: 'assets/images/sales.png',
+    label: 'Sales Dashboard',
+    route: RoutesConstant.salesDashboard,
+  ),
+  _DashboardMenuEntry(
+    accessCode: '002',
+    imagePath: 'assets/images/dashboard.png',
+    label: 'Dashboard Service',
+    route: RoutesConstant.dashboardService,
+    dialogType: _DashboardDialogType.serviceFilter,
+  ),
+  _DashboardMenuEntry(
+    accessCode: '003',
+    imagePath: 'assets/images/delivery.png',
+    label: 'Delivery',
+    route: RoutesConstant.delivery,
+  ),
+  _DashboardMenuEntry(
+    accessCode: '006',
+    imagePath: 'assets/images/authorization.png',
+    label: 'Delivery Approval',
+    route: RoutesConstant.deliveryApproval,
+  ),
+  _DashboardMenuEntry(
+    accessCode: '007',
+    imagePath: 'assets/images/delivery_monthly.png',
+    label: 'Delivery Monthly',
+    route: RoutesConstant.deliveryMonthly,
+  ),
+  _DashboardMenuEntry(
+    accessCode: '004',
+    imagePath: 'assets/images/picking.png',
+    label: 'Picking',
+    route: RoutesConstant.picking,
+  ),
+  _DashboardMenuEntry(
+    accessCode: '005',
+    imagePath: 'assets/images/packing.png',
+    label: 'Packing',
+    route: RoutesConstant.packing,
+  ),
+  _DashboardMenuEntry(
+    accessCode: MenuAccessPolicy.sampFpmAccessCode,
+    imagePath: 'assets/images/dashboard-2.png',
+    label: 'FPM Dashboard',
+    route: RoutesConstant.fpmDashboard,
+    dialogType: _DashboardDialogType.fpmFilter,
+  ),
+  _DashboardMenuEntry(
+    accessCode: MenuAccessPolicy.sampFpmAccessCode,
+    imagePath: 'assets/images/upload.png',
+    label: 'FPM Import Excel',
+    route: RoutesConstant.fpmImportExcel,
+  ),
+  _DashboardMenuEntry(
+    accessCode: MenuAccessPolicy.sampFpmAccessCode,
+    imagePath: 'assets/images/service.png',
+    label: 'Booking Service',
+    route: RoutesConstant.bookingService,
+  ),
+  _DashboardMenuEntry(
+    accessCode: MenuAccessPolicy.sparepartStsjAccessCode,
+    imagePath: 'assets/images/dashboard-2.png',
+    label: 'Dashboard Sparepart STSJ',
+    route: RoutesConstant.dashboardSparepartstsj,
+  ),
+  _DashboardMenuEntry(
+    accessCode: MenuAccessPolicy.sparepartSampAccessCode,
+    imagePath: 'assets/images/dashboard-2.png',
+    label: 'Dashboard Sparepart SAMP',
+    route: RoutesConstant.dashboardSparepartsamp,
+  ),
+];
 
 class DashboardMenuComponent extends HookWidget {
   const DashboardMenuComponent({super.key});
@@ -17,28 +113,38 @@ class DashboardMenuComponent extends HookWidget {
     useEffect(() => null);
     final state = Provider.of<MenuState>(context);
     final loginpt = Provider.of<PtModel>(context, listen: false);
-    final currentCompany = (state.getCompanyName.isNotEmpty
-            ? state.getCompanyName
-            : loginpt.getPT)
-        .toUpperCase();
 
-    // Check company authorization
-    final isSamp = currentCompany == 'SAMP';
-    final hasSampAuth = state.getCompanyAuthorization.contains('SAMP');
-    final showSampItems = isSamp || hasSampAuth;
-
-    // Check EntryLevelID (support reactive state & SharedPreferences fallback)
-    final entryLevelFuture = useMemoized(() async {
+    // Fallback to SharedPreferences on hard refresh before state is populated
+    final prefsFuture = useMemoized(() async {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('EntryLevelID') ?? '';
+      return (
+        level: prefs.getString('EntryLevelID') ?? '',
+        loginLevel: prefs.getString('LoginEntryLevelID') ?? '',
+        company: prefs.getString('CompanyName') ?? '',
+      );
     });
-    final entryLevelSnapshot = useFuture(entryLevelFuture);
-    final savedLevel = entryLevelSnapshot.data ?? '';
-    final entryLevel = (state.getEntryLevelId.isNotEmpty
-            ? state.getEntryLevelId
-            : savedLevel)
-        .trim();
-    final bool isLevel50 = entryLevel == '50';
+    final prefsSnapshot = useFuture(prefsFuture);
+    final savedLevel = prefsSnapshot.data?.level ?? '';
+    final savedLoginLevel = prefsSnapshot.data?.loginLevel ?? '';
+    final savedCompany = prefsSnapshot.data?.company ?? '';
+    final fallbackCompany =
+        loginpt.getPT.isNotEmpty ? loginpt.getPT : savedCompany;
+
+    final policy = MenuAccessPolicy.fromState(
+      state,
+      fallbackLevel: savedLevel,
+      fallbackLoginLevel: savedLoginLevel,
+      fallbackCompany: fallbackCompany,
+    );
+
+    final visibleEntries = _dashboardEntries
+        .where(
+          (entry) => policy.canViewDashboardItem(
+            routeName: entry.route,
+            accessCode: entry.accessCode,
+          ),
+        )
+        .toList();
 
     return SizedBox(
       width: double.infinity,
@@ -54,138 +160,47 @@ class DashboardMenuComponent extends HookWidget {
               spacing: spacing,
               runSpacing: spacing,
               alignment: WrapAlignment.start,
-              children: [
-                // Non-level 50 items (Hidden for EntryLevelID == 50)
-                if (!isLevel50) ...[
-                  // ~:Sales Dashboard:~
-                  if (state.getSubHeaderList.contains('000'))
-                    _buildMenuItem(
+              children: visibleEntries
+                  .map(
+                    (entry) => _buildMenuItem(
                       context,
-                      imagePath: 'assets/images/sales.png',
-                      label: 'Sales Dashboard',
-                      route: RoutesConstant.salesDashboard,
+                      imagePath: entry.imagePath,
+                      label: entry.label,
+                      route: entry.route,
                       itemWidth: itemWidth,
                       iconSize: iconSize,
+                      onTapOverride: _resolveDialogHandler(
+                        context,
+                        entry.dialogType,
+                      ),
                     ),
-
-                  // ~:Service Dashboard:~
-                  if (state.getSubHeaderList.contains('002'))
-                    _buildMenuItem(
-                      context,
-                      imagePath: 'assets/images/dashboard.png',
-                      label: 'Dashboard Service',
-                      route: RoutesConstant.dashboardService,
-                      itemWidth: itemWidth,
-                      iconSize: iconSize,
-                      onTapOverride: () {
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext context) => ServiceDialogFilter(),
-                        );
-                      },
-                    ),
-
-                  // ~:Delivery:~
-                  if (state.getSubHeaderList.contains('003'))
-                    _buildMenuItem(
-                      context,
-                      imagePath: 'assets/images/delivery.png',
-                      label: 'Delivery',
-                      route: RoutesConstant.delivery,
-                      itemWidth: itemWidth,
-                      iconSize: iconSize,
-                    ),
-
-                  // ~:Delivery Approval:~
-                  if (state.getSubHeaderList.contains('006'))
-                    _buildMenuItem(
-                      context,
-                      imagePath: 'assets/images/authorization.png',
-                      label: 'Delivery Approval',
-                      route: RoutesConstant.deliveryApproval,
-                      itemWidth: itemWidth,
-                      iconSize: iconSize,
-                    ),
-
-                  // ~:Delivery Monthly:~
-                  if (state.getSubHeaderList.contains('007'))
-                    _buildMenuItem(
-                      context,
-                      imagePath: 'assets/images/delivery_monthly.png',
-                      label: 'Delivery Monthly',
-                      route: RoutesConstant.deliveryMonthly,
-                      itemWidth: itemWidth,
-                      iconSize: iconSize,
-                    ),
-
-                  // ~:Picking PIC:~
-                  if (state.getSubHeaderList.contains('004'))
-                    _buildMenuItem(
-                      context,
-                      imagePath: 'assets/images/picking.png',
-                      label: 'Picking',
-                      route: RoutesConstant.picking,
-                      itemWidth: itemWidth,
-                      iconSize: iconSize,
-                    ),
-
-                  // ~:Packing PIC:~
-                  if (state.getSubHeaderList.contains('005'))
-                    _buildMenuItem(
-                      context,
-                      imagePath: 'assets/images/packing.png',
-                      label: 'Packing',
-                      route: RoutesConstant.packing,
-                      itemWidth: itemWidth,
-                      iconSize: iconSize,
-                    ),
-
-                  // ~:FPM Dashboard (SAMP):~
-                  if (showSampItems)
-                    _buildMenuItem(
-                      context,
-                      imagePath: 'assets/images/dashboard-2.png',
-                      label: 'FPM Dashboard',
-                      route: RoutesConstant.fpmDashboard,
-                      itemWidth: itemWidth,
-                      iconSize: iconSize,
-                      onTapOverride: () {
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext context) => FPMDialogFilter(),
-                        );
-                      },
-                    ),
-
-                  // ~:FPM Import Excel (SAMP):~
-                  if (showSampItems)
-                    _buildMenuItem(
-                      context,
-                      imagePath: 'assets/images/upload.png',
-                      label: 'FPM Import Excel',
-                      route: RoutesConstant.fpmImportExcel,
-                      itemWidth: itemWidth,
-                      iconSize: iconSize,
-                    ),
-                ],
-
-                // ~:Booking Service (FixUP Moto):~
-                // Always displayed for EntryLevelID == 50, or when SAMP authorization is present
-                if (isLevel50 || showSampItems)
-                  _buildMenuItem(
-                    context,
-                    imagePath: 'assets/images/service.png',
-                    label: 'Booking Service',
-                    route: RoutesConstant.bookingService,
-                    itemWidth: itemWidth,
-                    iconSize: iconSize,
-                  ),
-              ],
+                  )
+                  .toList(),
             );
           },
         ),
       ),
     );
+  }
+
+  VoidCallback? _resolveDialogHandler(
+    BuildContext context,
+    _DashboardDialogType dialogType,
+  ) {
+    switch (dialogType) {
+      case _DashboardDialogType.serviceFilter:
+        return () => showDialog(
+              context: context,
+              builder: (BuildContext context) => ServiceDialogFilter(),
+            );
+      case _DashboardDialogType.fpmFilter:
+        return () => showDialog(
+              context: context,
+              builder: (BuildContext context) => FPMDialogFilter(),
+            );
+      case _DashboardDialogType.none:
+        return null;
+    }
   }
 
   Widget _buildMenuItem(

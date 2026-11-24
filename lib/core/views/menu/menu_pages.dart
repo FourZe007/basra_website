@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
+import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/core/providers/refresh_detector.dart';
 import 'package:stsj/core/views/components/authorization_menu.dart';
@@ -48,10 +49,24 @@ class _MenuPagesState extends State<MenuPages>
   void _checkLevel50(MenuState state) async {
     final prefs = await SharedPreferences.getInstance();
     final savedLevel = prefs.getString('EntryLevelID') ?? '';
+    final savedLoginLevel = prefs.getString('LoginEntryLevelID') ?? '';
+    final savedCompany = prefs.getString('CompanyName') ?? '';
+    var updated = false;
     if (state.getEntryLevelId.isEmpty && savedLevel.isNotEmpty) {
       state.entryLevelId = savedLevel;
+      updated = true;
     }
-    if ((state.getEntryLevelId.isNotEmpty ? state.getEntryLevelId : savedLevel).trim() == '50') {
+    if (state.getLoginEntryLevelId.isEmpty && savedLoginLevel.isNotEmpty) {
+      state.loginEntryLevelId = savedLoginLevel;
+      updated = true;
+    }
+    if (state.getCompanyName.isEmpty && savedCompany.isNotEmpty) {
+      state.setCompanyName(savedCompany);
+      updated = true;
+    }
+    if (updated && mounted) setState(() {});
+    if (MenuAccessPolicy.isBookingOnlyLevel(
+        state.getEntryLevelId.isNotEmpty ? state.getEntryLevelId : savedLevel)) {
       state.setStaticMenuNotifier('dashboard');
     }
   }
@@ -65,21 +80,19 @@ class _MenuPagesState extends State<MenuPages>
       valueListenable: state.getStaticMenuNotifier,
       builder: (context, activeMenu, _) {
         Widget content;
-        final currentLevel = state.getEntryLevelId.trim();
+        final resolvedMenu =
+            MenuAccessPolicy.fromState(state).resolveActiveMenu(activeMenu);
 
-        if (currentLevel == '50' || activeMenu == 'dashboard' || activeMenu == '') {
-          content = DashboardMenuComponent();
-        } else if (activeMenu == 'activity') {
-          final level = state.getEntryLevelId.trim();
-          content = (level == '53' || level == '00')
-              ? const ActivityMenuComponent()
-              : DashboardMenuComponent();
-        } else if (activeMenu == 'authorization') {
+        if (resolvedMenu == 'dashboard') {
+          content = const DashboardMenuComponent();
+        } else if (resolvedMenu == 'activity') {
+          content = const ActivityMenuComponent();
+        } else if (resolvedMenu == 'authorization') {
           content = const AuthorizationMenuComponent();
-        } else if (activeMenu == 'report') {
-          content = ReportMenuComponent();
-        } else if (activeMenu == 'tools') {
-          content = ToolsMenuComponent();
+        } else if (resolvedMenu == 'report') {
+          content = const ReportMenuComponent();
+        } else if (resolvedMenu == 'tools') {
+          content = const ToolsMenuComponent();
         } else {
           content = _buildWelcomePanel(context, state);
         }

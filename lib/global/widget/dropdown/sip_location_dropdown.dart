@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/global/font.dart';
 
 class SipLocationDropdown extends StatefulWidget {
@@ -9,6 +7,7 @@ class SipLocationDropdown extends StatefulWidget {
     required this.inputan,
     required this.hint,
     required this.handle,
+    this.shop = '',
     this.disable = false,
     this.isMobile = false,
     super.key,
@@ -18,6 +17,7 @@ class SipLocationDropdown extends StatefulWidget {
   final String inputan;
   final String hint;
   final Function handle;
+  final String shop;
   final bool disable;
   final bool isMobile;
 
@@ -46,19 +46,22 @@ class _SipLocationDropdownState extends State<SipLocationDropdown> {
 
   @override
   Widget build(BuildContext context) {
-    final state = Provider.of<MenuState>(context);
+    final bool isLoading =
+        widget.shop.trim().isNotEmpty && widget.listData.isEmpty;
     final selectedValue =
         (value.isNotEmpty && widget.listData.contains(value)) ? value : null;
 
     if (!widget.isMobile) {
       return DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          key: ValueKey(
+              'db_loc_${widget.shop}_${widget.listData.length}_${selectedValue ?? ""}_$isLoading'),
           menuWidth: MediaQuery.of(context).size.width * 0.175,
           borderRadius: BorderRadius.circular(20),
           isExpanded: true,
           isDense: true,
           hint: Text(
-            'Masukkan ${widget.hint}',
+            isLoading ? 'Memuat ${widget.hint}...' : 'Masukkan ${widget.hint}',
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 15,
@@ -67,11 +70,20 @@ class _SipLocationDropdownState extends State<SipLocationDropdown> {
             ),
           ),
           value: selectedValue,
-          icon: const Icon(
-            Icons.arrow_drop_down_rounded,
-            size: 25,
-            color: Colors.black,
-          ),
+          icon: isLoading
+              ? const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.blue,
+                  ),
+                )
+              : const Icon(
+                  Icons.arrow_drop_down_rounded,
+                  size: 25,
+                  color: Colors.black,
+                ),
           items: widget.disable == true || widget.listData.isEmpty
               ? null
               : widget.listData.map((data) {
@@ -93,11 +105,6 @@ class _SipLocationDropdownState extends State<SipLocationDropdown> {
                       value = newValues.toString();
                     });
                     await widget.handle(newValues.toString());
-                    try {
-                      state.filterSipSalesman();
-                    } catch (e) {
-                      print('filterSipSalesman error: $e');
-                    }
                   }
                 },
         ),
@@ -105,21 +112,32 @@ class _SipLocationDropdownState extends State<SipLocationDropdown> {
     } else {
       return DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          key: ValueKey(
+              'db_loc_m_${widget.shop}_${widget.listData.length}_${selectedValue ?? ""}_$isLoading'),
           menuWidth: MediaQuery.of(context).size.width * 0.175,
           borderRadius: BorderRadius.circular(20),
           isExpanded: true,
           isDense: true,
           hint: Text(
-            'Masukkan ${widget.hint}',
+            isLoading ? 'Memuat ${widget.hint}...' : 'Masukkan ${widget.hint}',
             textAlign: TextAlign.center,
             style: GlobalFont.smallfontR,
           ),
           value: selectedValue,
-          icon: const Icon(
-            Icons.arrow_drop_down_rounded,
-            size: 15,
-            color: Colors.black,
-          ),
+          icon: isLoading
+              ? const SizedBox(
+                  width: 12,
+                  height: 12,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.blue,
+                  ),
+                )
+              : const Icon(
+                  Icons.arrow_drop_down_rounded,
+                  size: 15,
+                  color: Colors.black,
+                ),
           items: widget.disable == true || widget.listData.isEmpty
               ? null
               : widget.listData.map((data) {
@@ -141,11 +159,6 @@ class _SipLocationDropdownState extends State<SipLocationDropdown> {
                       value = newValues.toString();
                     });
                     await widget.handle(newValues.toString());
-                    try {
-                      state.filterSipSalesman();
-                    } catch (e) {
-                      print('filterSipSalesman error: $e');
-                    }
                   }
                 },
         ),

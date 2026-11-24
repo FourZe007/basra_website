@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stsj/core/cleanArc/dashboard_service/pages/service_dialog_filter.dart';
+import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/dashboard-fixup/pages/fpm_dialog_filter.dart';
 import 'package:stsj/dashboard-fixup/utilities/utils.dart';
@@ -66,9 +67,11 @@ const List<_SidebarCategory> _catalog = [
       _SidebarItem(label: 'Delivery Monthly',   icon: Icons.calendar_month_outlined,  routeName: 'deliveryMonthly',   accessCode: '007'),
       _SidebarItem(label: 'Picking',            icon: Icons.fact_check_outlined,      routeName: 'picking',           accessCode: '004'),
       _SidebarItem(label: 'Packing',            icon: Icons.inventory_2_outlined,     routeName: 'packing',           accessCode: '005'),
-      _SidebarItem(label: 'FPM Dashboard',      icon: Icons.analytics_outlined,       routeName: 'fpmDashboard',      accessCode: 'SAMP_FPM', isDialogRoute: true),
-      _SidebarItem(label: 'FPM Import Excel',   icon: Icons.upload_file_outlined,     routeName: 'fpmImportExcel',    accessCode: 'SAMP_FPM'),
-      _SidebarItem(label: 'Booking Service',    icon: Icons.calendar_month_outlined,  routeName: 'bookingService',    accessCode: 'SAMP_FPM'),
+      _SidebarItem(label: 'FPM Dashboard',      icon: Icons.analytics_outlined,       routeName: 'fpmDashboard',      accessCode: MenuAccessPolicy.sampFpmAccessCode, isDialogRoute: true),
+      _SidebarItem(label: 'FPM Import Excel',   icon: Icons.upload_file_outlined,     routeName: 'fpmImportExcel',    accessCode: MenuAccessPolicy.sampFpmAccessCode),
+      _SidebarItem(label: 'Booking Service',    icon: Icons.calendar_month_outlined,  routeName: 'bookingService',    accessCode: MenuAccessPolicy.sampFpmAccessCode),
+      _SidebarItem(label: 'Sparepart STSJ',     icon: Icons.build_outlined,           routeName: 'dashboardSparepartSTSJ', accessCode: MenuAccessPolicy.sparepartStsjAccessCode),
+      _SidebarItem(label: 'Sparepart SAMP',     icon: Icons.build_outlined,           routeName: 'dashboardSparepartSAMP', accessCode: MenuAccessPolicy.sparepartSampAccessCode),
     ],
   ),
   _SidebarCategory(
@@ -201,7 +204,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
   static const Map<String, String> _companyFullNames = {
     'STSJ': 'SURYA TIMUR SAKTI JATIM',
     'RSSM': 'RODA SAKTI SURYA MEGAH',
-    'RM': 'RODA MEGAH',
+    'RM': 'RODA MANDIRI',
     'SAMP': 'SAPTA AJI MANUNGGAL PRIMA',
     'SPAA': 'SURYA PERKASA ANUGRAH ABADI',
     'SS': 'SURYA SEJAHTERA',
@@ -212,16 +215,18 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
 
   Map<String, bool> _companyAccess = {};
   String _entryLevelId = '';
+  String _loginEntryLevelId = '';
 
-  static final Set<String> _salesActivityRouteNames = _catalog
-      .firstWhere((c) => c.categoryKey == 'SALES ACTIVITY')
-      .items
-      .map((i) => i.routeName)
-      .toSet();
-
-  bool _isAllowedSalesActivity(String level) {
-    final l = level.trim();
-    return l == '53' || l == '00';
+  MenuAccessPolicy _policy(MenuState state, {String? companyOverride}) {
+    final loginpt = Provider.of<PtModel>(context, listen: false);
+    final fallbackCompany = companyOverride ??
+        (loginpt.getPT.isNotEmpty ? loginpt.getPT : _companyName);
+    return MenuAccessPolicy.fromState(
+      state,
+      fallbackLevel: _entryLevelId,
+      fallbackLoginLevel: _loginEntryLevelId,
+      fallbackCompany: fallbackCompany,
+    );
   }
 
   Future<void> _loadCompanyName() async {
@@ -229,6 +234,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
     if (mounted) {
       final savedCompany = prefs.getString('CompanyName') ?? '';
       _entryLevelId = prefs.getString('EntryLevelID') ?? '';
+      _loginEntryLevelId = prefs.getString('LoginEntryLevelID') ?? '';
       setState(() {
         _companyName = savedCompany;
         _companyAccess = {
@@ -256,7 +262,10 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
       if (menuState.getEntryLevelId.isEmpty && _entryLevelId.isNotEmpty) {
         menuState.entryLevelId = _entryLevelId;
       }
-      if (_entryLevelId.trim() == '50') {
+      if (menuState.getLoginEntryLevelId.isEmpty && _loginEntryLevelId.isNotEmpty) {
+        menuState.loginEntryLevelId = _loginEntryLevelId;
+      }
+      if (MenuAccessPolicy.isBookingOnlyLevel(_entryLevelId)) {
         menuState.setStaticMenuNotifier('dashboard');
       }
     }
@@ -292,39 +301,17 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
     return false;
   }
 
-  /// Determine whether a sidebar item is accessible given the current
-  /// [subHeaderList] and [companyAuthorization].
-  bool _isItemAccessible(_SidebarItem item, MenuState state) {
-    final level = (state.getEntryLevelId.isNotEmpty ? state.getEntryLevelId : _entryLevelId).trim();
-    if (level == '50') {
-      return item.routeName == 'bookingService';
-    }
-    // FPM items require SAMP company authorization
-    if (item.accessCode == 'SAMP_FPM') {
-      return state.getCompanyAuthorization.contains('SAMP');
-    }
-    // Sales Activity items are restricted to EntryLevelID 53 and 00 only.
-    if (_salesActivityRouteNames.contains(item.routeName)) {
-      final level = (state.getEntryLevelId.isNotEmpty ? state.getEntryLevelId : _entryLevelId).trim();
-      if (!_isAllowedSalesActivity(level)) {
-        return false;
-      }
-    }
-    return state.getSubHeaderList.contains(item.accessCode);
+  /// Determine whether a sidebar item is accessible using [MenuAccessPolicy].
+  bool _isItemAccessible(_SidebarCategory cat, _SidebarItem item, MenuState state) {
+    return _policy(state).canViewItem(
+      categoryKey: cat.categoryKey,
+      routeName: item.routeName,
+      accessCode: item.accessCode,
+    );
   }
 
   bool _isCategoryAccessible(_SidebarCategory cat, MenuState state) {
-    final level = (state.getEntryLevelId.isNotEmpty ? state.getEntryLevelId : _entryLevelId).trim();
-    if (level == '50') {
-      return cat.categoryKey == 'DASHBOARD';
-    }
-    if (cat.categoryKey == 'SALES ACTIVITY') {
-      final level = (state.getEntryLevelId.isNotEmpty ? state.getEntryLevelId : _entryLevelId).trim();
-      if (!_isAllowedSalesActivity(level)) {
-        return false;
-      }
-    }
-    return state.getHeaderList.contains(cat.categoryKey);
+    return _policy(state).canViewCategory(cat.categoryKey);
   }
 
   void _permissionCheck(
@@ -340,8 +327,8 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
     for (var data in state.getUserCompanyAccList) {
       if (data.pt.toUpperCase() == companyCode.toUpperCase()) {
         state.entryLevelId = data.accessId;
-        prefs.setString('EntryLevelID', data.accessId);
-        prefs.setString('EntryLevelName', data.accessName);
+        await prefs.setString('EntryLevelID', data.accessId);
+        await prefs.setString('EntryLevelName', data.accessName);
       }
     }
     await prefs.setString('CompanyName', companyCode);
@@ -363,31 +350,8 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
       state.userAccessList.clear();
       state.userAccessList.addAll(access);
 
-      String category = '';
-      final isLevel50 = _entryLevelId.trim() == '50' || state.getEntryLevelId.trim() == '50';
-      for (var userAccess in access) {
-        if (userAccess.isAllowView == 1) {
-          if (userAccess.category == 'SALES ACTIVITY' && !_isAllowedSalesActivity(_entryLevelId)) {
-            continue;
-          }
-          category = userAccess.category;
-          break;
-        }
-      }
-
-      if (isLevel50 || category == 'DASHBOARD') {
-        state.setStaticMenuNotifier('dashboard');
-      } else if (category == 'SALES ACTIVITY') {
-        state.setStaticMenuNotifier('activity');
-      } else if (category == 'AUTHORIZATION') {
-        state.setStaticMenuNotifier('authorization');
-      } else if (category == 'INFORMATION') {
-        state.setStaticMenuNotifier('report');
-      } else if (category == 'TOOLS') {
-        state.setStaticMenuNotifier('tools');
-      } else {
-        state.setStaticMenuNotifier('');
-      }
+      final policy = _policy(state, companyOverride: companyCode);
+      state.setStaticMenuNotifier(policy.resolveInitialMenu(access));
 
       state.headerList.clear();
       state.headerList.addAll(access.map((e) => e.category).toSet().toList());
@@ -500,33 +464,21 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: _catalog.map((cat) {
-                            final level = (state.getEntryLevelId.isNotEmpty ? state.getEntryLevelId : _entryLevelId).trim();
-                            if (level == '50') {
-                              return cat.categoryKey == 'DASHBOARD'
-                                  ? _buildCategory(
-                                      context: context,
-                                      cat: cat,
-                                      state: state,
-                                      activeMenu: activeMenu,
-                                      activeItem: activeItem,
-                                    )
-                                  : const SizedBox.shrink();
-                            }
-                            if (cat.categoryKey == 'SALES ACTIVITY') {
-                              final level = (state.getEntryLevelId.isNotEmpty ? state.getEntryLevelId : _entryLevelId).trim();
-                              if (!_isAllowedSalesActivity(level)) {
-                                return const SizedBox.shrink();
-                              }
-                            }
-                            return _buildCategory(
-                              context: context,
-                              cat: cat,
-                              state: state,
-                              activeMenu: activeMenu,
-                              activeItem: activeItem,
-                            );
-                          }).toList(),
+                          children: _catalog
+                              .where(
+                                (cat) => _policy(state)
+                                    .shouldShowCategoryInSidebar(cat.categoryKey),
+                              )
+                              .map(
+                                (cat) => _buildCategory(
+                                  context: context,
+                                  cat: cat,
+                                  state: state,
+                                  activeMenu: activeMenu,
+                                  activeItem: activeItem,
+                                ),
+                              )
+                              .toList(),
                         ),
                       );
                     },
@@ -897,7 +849,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
 
     // Accessible items within this category
     final visibleItems = cat.items
-        .where((item) => _isItemAccessible(item, state))
+        .where((item) => _isItemAccessible(cat, item, state))
         .toList();
 
     if (!isCatAccessible) {

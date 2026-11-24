@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/controller/Login_controller.dart';
 import 'package:stsj/core/models/AuthModel/Auth_Model.dart';
 import 'package:stsj/core/models/AuthModel/DataAuth.dart';
@@ -58,6 +59,8 @@ class _LoginPagesState extends State<LoginPages> {
       if (status == true) {
         state.userId = prefs.getString("UserID") ?? '';
         state.entryLevelId = prefs.getString("EntryLevelID") ?? '';
+        state.loginEntryLevelId =
+            prefs.getString("LoginEntryLevelID") ?? state.entryLevelId;
         state.entryLevelName = prefs.getString("EntryLevelName") ?? '';
         state.password = prefs.getString("Password") ?? '';
         state.companyName = prefs.getString('CompanyName') ?? '';
@@ -81,30 +84,9 @@ class _LoginPagesState extends State<LoginPages> {
           //await state.fetchSipSalesman();
 
           // ~:Header Privillage Preprocessing:~
-          String category = '';
-          final isLevel50 = state.getEntryLevelId.trim() == '50';
-          for (var userAccess in data) {
-            if (userAccess.isAllowView == 1) {
-              category = userAccess.category;
-              break;
-            }
-          }
-          print('First Category: $category');
-          if (isLevel50 || category == 'DASHBOARD') {
-            state.setStaticMenuNotifier('dashboard');
-          } else if (category == 'SALES ACTIVITY') {
-            state.setStaticMenuNotifier('activity');
-          } else if (category == 'AUTHORIZATION') {
-            state.setStaticMenuNotifier('authorization');
-          } else if (category == 'INFORMATION') {
-            state.setStaticMenuNotifier('report');
-          } else if (category == 'TOOLS') {
-            state.setStaticMenuNotifier('tools');
-          } else if (category == 'POWER BI') {
-            state.setStaticMenuNotifier('powerbi');
-          } else {
-            state.setStaticMenuNotifier('');
-          }
+          await state.readCompanyAuthorization();
+          final policy = MenuAccessPolicy.fromState(state);
+          state.setStaticMenuNotifier(policy.resolveInitialMenu(data));
 
           state.headerList.clear();
           state.headerList.addAll(data.map((e) {

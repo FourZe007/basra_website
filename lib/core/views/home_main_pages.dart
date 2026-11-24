@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_grid/simple_grid.dart';
+import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/global/widget/app_bar.dart';
@@ -35,6 +36,8 @@ class _HomePagesState extends State<HomePages> with AutomaticKeepAliveClientMixi
       if (status == true) {
         state.userId = prefs.getString("UserID") ?? '';
         state.entryLevelId = prefs.getString("EntryLevelID") ?? '';
+        state.loginEntryLevelId =
+            prefs.getString("LoginEntryLevelID") ?? state.entryLevelId;
         state.entryLevelName = prefs.getString("EntryLevelName") ?? '';
         final currentPt = prefs.getString('CompanyName') ?? '';
         state.setCompanyName(currentPt);
@@ -51,27 +54,9 @@ class _HomePagesState extends State<HomePages> with AutomaticKeepAliveClientMixi
         await state.fetchUserAccess(state.getCompanyName, state.getEntryLevelId).then((data) async {
           state.userAccessList.addAll(data);
 
-          String category = '';
-          final isLevel50 = state.getEntryLevelId.trim() == '50';
-          for (var userAccess in data) {
-            if (userAccess.isAllowView == 1) {
-              category = userAccess.category;
-              break;
-            }
-          }
-          if (isLevel50 || category == 'DASHBOARD') {
-            state.setStaticMenuNotifier('dashboard');
-          } else if (category == 'SALES ACTIVITY') {
-            state.setStaticMenuNotifier('activity');
-          } else if (category == 'AUTHORIZATION') {
-            state.setStaticMenuNotifier('authorization');
-          } else if (category == 'INFORMATION') {
-            state.setStaticMenuNotifier('report');
-          } else if (category == 'TOOLS') {
-            state.setStaticMenuNotifier('tools');
-          } else {
-            state.setStaticMenuNotifier('');
-          }
+          await state.readCompanyAuthorization();
+          final policy = MenuAccessPolicy.fromState(state);
+          state.setStaticMenuNotifier(policy.resolveInitialMenu(data));
 
           state.headerList.clear();
           state.headerList.addAll(data.map((e) {

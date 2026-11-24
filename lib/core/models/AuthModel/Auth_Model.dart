@@ -38,7 +38,7 @@ class Auth {
   static bool stAuth = false; //Surya Terang
   static bool spAuth = false; // Surya Prima
   static bool sprauth = false; //Surya Pratama
-  static bool rmAuth = false; // Roda Megah
+  static bool rmAuth = false; // Roda Mandiri
 
   // static void updateValuesFromSharedPreferences() async {
   //   SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -73,7 +73,7 @@ class Auth {
     stAuth = false; //Surya Terang
     spAuth = false; // Surya Prima
     sprauth = false; //Surya Pratama
-    rmAuth = false; // Roda Megah
+    rmAuth = false; // Roda Mandiri
   }
 
   static void updateBasedOnDataDT(List<DataDT> dataDT) {

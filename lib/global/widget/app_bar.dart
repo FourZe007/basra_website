@@ -3,6 +3,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/controller/Login_controller.dart';
 import 'package:stsj/core/models/AuthModel/Auth_Model.dart';
 import 'package:stsj/core/providers/Provider.dart';
@@ -127,9 +128,8 @@ class _CustomAppBarState extends State<CustomAppBar> {
                   ),
                 ),
                 child: CircleAvatar(
-                  backgroundImage: const NetworkImage(
-                    'https://flutter.github.io/assets-for-api-docs/assets/widgets/owl.jpg',
-                  ),
+                  backgroundColor: Colors.white,
+                  backgroundImage: const AssetImage('assets/images/stsj.png'),
                   radius: widget.profileRadius,
                 ),
               ),
@@ -256,7 +256,8 @@ class _CustomAppBarState extends State<CustomAppBar> {
                           RoutesConstant.importCetakQR,
                         ];
 
-                        if (state.getEntryLevelId.trim() == '50') {
+                        if (MenuAccessPolicy.isBookingOnlyLevel(
+                            state.getEntryLevelId)) {
                           state.setStaticMenuNotifier('dashboard');
                         } else if (infoRoutes.contains(router)) {
                           state.setStaticMenuNotifier('report');

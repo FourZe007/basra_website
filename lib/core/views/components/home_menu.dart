@@ -4,6 +4,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/core/models/AuthModel/Auth_Model.dart';
 import 'package:stsj/dashboard-fixup/utilities/utils.dart';
@@ -159,7 +160,7 @@ class HomeMenuComponent extends HookWidget {
                 _buildMenuIcon(
                   'assets/images/RM.png',
                   'RM',
-                  'RODA MEGAH',
+                  'RODA MANDIRI',
                   RoutesConstant.menu,
                   rmAuth.value,
                   homeMenuState,
@@ -185,11 +186,11 @@ class HomeMenuComponent extends HookWidget {
     // print('Company Name: ${prefs.getString('CompanyName')}');
     for (var data in state.getUserCompanyAccList) {
       print('${data.pt} - $companyCode');
-      if (data.pt == companyCode) {
+      if (data.pt.toUpperCase() == companyCode.toUpperCase()) {
         state.entryLevelId = data.accessId;
-        prefs.setString('EntryLevelID', data.accessId);
-        prefs.setString('EntryLevelName', data.accessName);
-        prefs.setString('CompanyName', companyCode);
+        await prefs.setString('EntryLevelID', data.accessId);
+        await prefs.setString('EntryLevelName', data.accessName);
+        await prefs.setString('CompanyName', companyCode);
       }
     }
     await prefs.setString('CompanyName', companyCode);
@@ -208,31 +209,11 @@ class HomeMenuComponent extends HookWidget {
         state.userAccessList.clear();
         state.userAccessList.addAll(access);
 
-        // Note --> disable for a while to display dashboard menu as the initial page
-        // Delivery Page is still considered as global page who can be accessed by all users
-        String category = '';
-        final isLevel50 = state.getEntryLevelId.trim() == '50';
-
-        for (var userAccess in access) {
-          if (userAccess.isAllowView == 1) {
-            category = userAccess.category;
-            break;
-          }
-        }
-
-        if (isLevel50 || category == 'DASHBOARD') {
-          state.setStaticMenuNotifier('dashboard');
-        } else if (category == 'SALES ACTIVITY') {
-          state.setStaticMenuNotifier('activity');
-        } else if (category == 'AUTHORIZATION') {
-          state.setStaticMenuNotifier('authorization');
-        } else if (category == 'INFORMATION') {
-          state.setStaticMenuNotifier('report');
-        } else if (category == 'TOOLS') {
-          state.setStaticMenuNotifier('tools');
-        } else {
-          state.setStaticMenuNotifier('');
-        }
+        final policy = MenuAccessPolicy.fromState(
+          state,
+          fallbackCompany: companyCode,
+        );
+        state.setStaticMenuNotifier(policy.resolveInitialMenu(access));
 
         state.headerList.clear();
         state.headerList.addAll(access.map((e) => e.category).toSet().toList());

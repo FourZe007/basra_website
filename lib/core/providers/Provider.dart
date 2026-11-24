@@ -3,6 +3,7 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stsj/aktivitas-subdealer/helper/api_aktivitas_subdealer.dart';
@@ -42,7 +43,29 @@ import 'package:stsj/global/api.dart';
 import 'package:stsj/router/router_const.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class LoadingModel with ChangeNotifier {
+mixin _SafeChangeNotifier on ChangeNotifier {
+  bool _isPostFrameNotificationScheduled = false;
+
+  @override
+  void notifyListeners() {
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      if (!_isPostFrameNotificationScheduled) {
+        _isPostFrameNotificationScheduled = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _isPostFrameNotificationScheduled = false;
+          if (hasListeners) {
+            super.notifyListeners();
+          }
+        });
+      }
+      return;
+    }
+    super.notifyListeners();
+  }
+}
+
+class LoadingModel with ChangeNotifier, _SafeChangeNotifier {
   bool _isLoading = true;
 
   bool get isLoading => _isLoading;
@@ -53,7 +76,7 @@ class LoadingModel with ChangeNotifier {
   }
 }
 
-class UserIDmodel with ChangeNotifier {
+class UserIDmodel with ChangeNotifier, _SafeChangeNotifier {
   List<String> _user = [];
 
   List<String> get getUserList => _user;
@@ -64,7 +87,7 @@ class UserIDmodel with ChangeNotifier {
   }
 }
 
-class PtModel with ChangeNotifier {
+class PtModel with ChangeNotifier, _SafeChangeNotifier {
   void getPTClicked(String pt) async {
     SharedPreferences ptClicked = await SharedPreferences.getInstance();
     ptClicked.setString("PT", pt);
@@ -81,7 +104,7 @@ class PtModel with ChangeNotifier {
   }
 }
 
-class MenuState with ChangeNotifier {
+class MenuState with ChangeNotifier, _SafeChangeNotifier {
   // ===================================================================
   // ======================== App Management ===========================
   // ===================================================================
@@ -127,6 +150,9 @@ class MenuState with ChangeNotifier {
 
   String entryLevelId = '';
   String get getEntryLevelId => entryLevelId;
+
+  String loginEntryLevelId = '';
+  String get getLoginEntryLevelId => loginEntryLevelId;
 
   String entryLevelName = '';
   String get getEntryLevelName => entryLevelName;
@@ -1497,17 +1523,19 @@ class MenuState with ChangeNotifier {
   }
 
   // ~:Reset Absent History:~
-  Future<void> resetAbsentHistory() async {
+  Future<void> resetAbsentHistory({bool notify = true}) async {
     // log('Reset Absent History');
-    setSelectedBranch('');
-    setSelectedShop('');
-    setSelectedLocation('');
-    setSelectedSalesman('');
+    selectedBranch = '';
+    selectedShop = '';
+    selectedLocation = '';
+    selectedSalesman = '';
     sipShopNameList.clear();
     sipLocationNameList.clear();
-    setSipSalesmanHistoryList([]);
+    sipSalesmanHistoryList = [];
     searchTriggerNotifier.value = false;
-    notifyListeners();
+    if (notify) {
+      notifyListeners();
+    }
   }
 
   String selectedBranch = '';
@@ -1528,7 +1556,7 @@ class MenuState with ChangeNotifier {
   String get getSelectedStatus => selectedStatus;
   // ~:New:~
 
-  void setSelectedBranch(String value) {
+  Future<void> setSelectedBranch(String value) async {
     selectedBranch = value;
     selectedShop = '';
     selectedLocation = '';
@@ -1537,21 +1565,34 @@ class MenuState with ChangeNotifier {
     sipLocationNameList.clear();
     searchTriggerNotifier.value = false;
     notifyListeners();
+
+    if (value.trim().isNotEmpty) {
+      await loadSipShops(branch: value);
+    }
   }
 
-  void setSelectedShop(String value) {
+  Future<void> setSelectedShop(String value) async {
     selectedShop = value;
     selectedLocation = '';
     selectedSalesman = '';
     sipLocationNameList.clear();
     searchTriggerNotifier.value = false;
     notifyListeners();
+
+    final b = selectedBranch.isNotEmpty ? selectedBranch : getSelectedBranch;
+    if (value.trim().isNotEmpty && b.trim().isNotEmpty) {
+      await loadSipLocation(branch: b, shop: value);
+    }
   }
 
-  void setSelectedLocation(String value) {
+  Future<void> setSelectedLocation(String value) async {
     selectedLocation = value;
     searchTriggerNotifier.value = false;
     notifyListeners();
+
+    if (value.trim().isNotEmpty) {
+      await filterSipSalesman();
+    }
   }
 
   void setSelectedSalesman(String value) {
@@ -1674,7 +1715,9 @@ class MenuState with ChangeNotifier {
     }
 
     sipShopList.clear();
-    final matchedBranch = sipBranchList.where((e) => e.branchName == branch);
+    final matchedBranch = sipBranchList.where(
+      (e) => e.branchName.trim().toUpperCase() == branch.trim().toUpperCase(),
+    );
     if (matchedBranch.isNotEmpty && matchedBranch.first.branchCode.isNotEmpty) {
       sipShopList.addAll(await GlobalAPI.getSipSalesShops(
         userId,
@@ -1722,9 +1765,17 @@ class MenuState with ChangeNotifier {
       await fetchSipSalesBranches(companyCode);
     }
 
+    if (sipShopList.isEmpty && branch.trim().isNotEmpty) {
+      await fetchSipSalesShops(branch);
+    }
+
     sipLocationList.clear();
-    final matchedBranch = sipBranchList.where((e) => e.branchName == branch);
-    final matchedShop = sipShopList.where((e) => e.shopName == shop);
+    final matchedBranch = sipBranchList.where(
+      (e) => e.branchName.trim().toUpperCase() == branch.trim().toUpperCase(),
+    );
+    final matchedShop = sipShopList.where(
+      (e) => e.shopName.trim().toUpperCase() == shop.trim().toUpperCase(),
+    );
 
     if (matchedBranch.isNotEmpty &&
         matchedBranch.first.branchCode.isNotEmpty &&
@@ -1776,15 +1827,21 @@ class MenuState with ChangeNotifier {
     String locationCode = '';
 
     if (branch.isNotEmpty) {
-      final b = sipBranchList.where((e) => e.branchName == branch);
+      final b = sipBranchList.where(
+        (e) => e.branchName.trim().toUpperCase() == branch.trim().toUpperCase(),
+      );
       if (b.isNotEmpty) branchCode = b.first.branchCode;
     }
     if (shop.isNotEmpty) {
-      final s = sipShopList.where((e) => e.shopName == shop);
+      final s = sipShopList.where(
+        (e) => e.shopName.trim().toUpperCase() == shop.trim().toUpperCase(),
+      );
       if (s.isNotEmpty) shopCode = s.first.shopCode;
     }
     if (location.isNotEmpty) {
-      final l = sipLocationList.where((e) => e.locationName == location);
+      final l = sipLocationList.where(
+        (e) => e.locationName.trim().toUpperCase() == location.trim().toUpperCase(),
+      );
       if (l.isNotEmpty) locationCode = l.first.locationId;
     }
     // print('Branch: $branch');

@@ -53,19 +53,21 @@ class _SipBranchDropdownState extends State<SipBranchDropdown> {
 
   @override
   Widget build(BuildContext context) {
-    final state = Provider.of<MenuState>(context);
+    final bool isLoading = widget.listData.isEmpty;
     final selectedValue =
         (value.isNotEmpty && widget.listData.contains(value)) ? value : null;
 
     if (!widget.isMobile) {
       return DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          key: ValueKey(
+              'db_branch_${widget.listData.length}_${selectedValue ?? ""}_$isLoading'),
           menuWidth: MediaQuery.of(context).size.width * 0.175,
           borderRadius: BorderRadius.circular(20),
           isExpanded: true,
           isDense: true,
           hint: Text(
-            'Masukkan ${widget.hint}',
+            isLoading ? 'Memuat ${widget.hint}...' : 'Masukkan ${widget.hint}',
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 15,
@@ -74,11 +76,20 @@ class _SipBranchDropdownState extends State<SipBranchDropdown> {
             ),
           ),
           value: selectedValue,
-          icon: const Icon(
-            Icons.arrow_drop_down_rounded,
-            size: 25,
-            color: Colors.black,
-          ),
+          icon: isLoading
+              ? const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.blue,
+                  ),
+                )
+              : const Icon(
+                  Icons.arrow_drop_down_rounded,
+                  size: 25,
+                  color: Colors.black,
+                ),
           items: widget.disable == true || widget.listData.isEmpty
               ? null
               : widget.listData.map((data) {
@@ -98,11 +109,6 @@ class _SipBranchDropdownState extends State<SipBranchDropdown> {
                   if (newValues != null && value != newValues.toString()) {
                     setState(() => value = newValues.toString());
                     await widget.handle(newValues.toString());
-                    try {
-                      await state.loadSipShops(branch: newValues.toString());
-                    } catch (e) {
-                      print('loadSipShopsError: $e');
-                    }
                   }
                 },
         ),
@@ -110,21 +116,32 @@ class _SipBranchDropdownState extends State<SipBranchDropdown> {
     } else {
       return DropdownButtonHideUnderline(
         child: DropdownButton<String>(
+          key: ValueKey(
+              'db_branch_m_${widget.listData.length}_${selectedValue ?? ""}_$isLoading'),
           menuWidth: MediaQuery.of(context).size.width * 0.175,
           borderRadius: BorderRadius.circular(20),
           isExpanded: true,
           isDense: true,
           hint: Text(
-            'Masukkan ${widget.hint}',
+            isLoading ? 'Memuat ${widget.hint}...' : 'Masukkan ${widget.hint}',
             textAlign: TextAlign.center,
             style: GlobalFont.smallfontR,
           ),
           value: selectedValue,
-          icon: const Icon(
-            Icons.arrow_drop_down_rounded,
-            size: 15,
-            color: Colors.black,
-          ),
+          icon: isLoading
+              ? const SizedBox(
+                  width: 12,
+                  height: 12,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.blue,
+                  ),
+                )
+              : const Icon(
+                  Icons.arrow_drop_down_rounded,
+                  size: 15,
+                  color: Colors.black,
+                ),
           items: widget.disable == true || widget.listData.isEmpty
               ? null
               : widget.listData.map((data) {
@@ -144,11 +161,6 @@ class _SipBranchDropdownState extends State<SipBranchDropdown> {
                   if (newValues != null && value != newValues.toString()) {
                     setState(() => value = newValues.toString());
                     await widget.handle(newValues.toString());
-                    try {
-                      await state.loadSipShops(branch: newValues.toString());
-                    } catch (e) {
-                      print('loadSipShops Error: $e');
-                    }
                   }
                 },
         ),

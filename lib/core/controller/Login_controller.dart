@@ -67,6 +67,7 @@ class DataLoginController {
     await prefs.setString('UserID', userID);
     print('User ID: ${prefs.getString('UserID')}');
     await prefs.setString('EntryLevelID', levelID);
+    await prefs.setString('LoginEntryLevelID', levelID);
     print('Level ID: ${prefs.getString('EntryLevelID')}');
     await prefs.setString('EntryLevelName', levelName);
     print('Level Name: ${prefs.getString('EntryLevelName')}');

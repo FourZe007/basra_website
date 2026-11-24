@@ -32,7 +32,8 @@ class _VSVerticalState extends State<VSVertical> {
                     widget.n1 > widget.n2
                         ? Icons.arrow_upward_rounded
                         : Icons.arrow_downward_rounded,
-                    color: widget.n1 > widget.n2 ? Colors.indigo : Colors.orange,
+                    color:
+                        widget.n1 > widget.n2 ? Colors.indigo : Colors.orange,
                     size: 42,
                   ),
                   const SizedBox(width: 4),

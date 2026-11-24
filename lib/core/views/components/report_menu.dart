@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:stsj/core/cleanArc/dashboard_service/pages/service_dialog_filter.dart';
+import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/router/router_const.dart';
@@ -14,7 +15,7 @@ class ReportMenuComponent extends HookWidget {
   Widget build(BuildContext context) {
     useEffect(() => null);
     final state = Provider.of<MenuState>(context);
-    if (state.getEntryLevelId.trim() == '50') {
+    if (MenuAccessPolicy.isBookingOnlyLevel(state.getEntryLevelId)) {
       return const SizedBox.shrink();
     }
 

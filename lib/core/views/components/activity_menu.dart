@@ -2,15 +2,136 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stsj/activity_point/pages/filter_page.dart';
 import 'package:stsj/activity_point/pages/point_vs_target.dart';
 import 'package:stsj/core/cleanArc/dashboard_service/pages/service_dialog_filter.dart';
+import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/dashboard_pemetaan/pages/filter_dashboard.dart';
 import 'package:stsj/external_web/utilities/global.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/router/router_const.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+class _ActivityMenuEntry {
+  final String accessCode;
+  final String imagePath;
+  final String label;
+  final String route;
+
+  const _ActivityMenuEntry({
+    required this.accessCode,
+    required this.imagePath,
+    required this.label,
+    required this.route,
+  });
+}
+
+final List<_ActivityMenuEntry> _activityEntries = [
+  _ActivityMenuEntry(
+    accessCode: '100',
+    imagePath: 'assets/images/maps.png',
+    label: 'Peta',
+    route: RoutesConstant.map,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '101',
+    imagePath: 'assets/images/destination.png',
+    label: 'Aktivitas Sales',
+    route: RoutesConstant.salesActivities,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '110',
+    imagePath: 'assets/images/activity.png',
+    label: 'Aktivitas Manager',
+    route: RoutesConstant.managerActivities,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '110',
+    imagePath: 'assets/images/destination.png',
+    label: 'Dashboard Pemetaan',
+    route: RoutesConstant.filterPemetaan,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '111',
+    imagePath: 'assets/images/weekly.png',
+    label: 'Aktivitas Mingguan',
+    route: RoutesConstant.weeklyActivitiesReport,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '113',
+    imagePath: 'assets/images/subdealer.png',
+    label: 'Aktivitas SubDealer',
+    route: RoutesConstant.historyAktivitasSubDealer,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '112',
+    imagePath: 'assets/images/coin.png',
+    label: 'Points',
+    route: RoutesConstant.filterPoint,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '110',
+    imagePath: 'assets/images/goal.png',
+    label: 'Import Target',
+    route: RoutesConstant.importTargetActivities,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '110',
+    imagePath: 'assets/images/progress-report.png',
+    label: 'Target VS Result',
+    route: RoutesConstant.targetResult,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '114',
+    imagePath: 'assets/images/dashboard.png',
+    label: 'Dashboard Sales',
+    route: RoutesConstant.dashboardsales,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '115',
+    imagePath: 'assets/images/operation-dealer.png',
+    label: 'Operational Dealer',
+    route: RoutesConstant.operationaldealer,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '116',
+    imagePath: 'assets/images/dashboard-3.png',
+    label: 'Dashboard Google Review',
+    route: RoutesConstant.dashboardgooglereview,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '117',
+    imagePath: 'assets/images/operational-sales-spv.png',
+    label: 'Operational Sales Supervisor',
+    route: RoutesConstant.operationalsalessupervisor,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '118',
+    imagePath: 'assets/images/manpower-condition.png',
+    label: 'Manpower Condition',
+    route: RoutesConstant.manpowercondition,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '119',
+    imagePath: 'assets/images/network-report.png',
+    label: 'Network Report',
+    route: RoutesConstant.networkreport,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '120',
+    imagePath: 'assets/images/dashboard-2.png',
+    label: 'Dashboard Sparepart STSJ',
+    route: RoutesConstant.dashboardSparepartstsj,
+  ),
+  _ActivityMenuEntry(
+    accessCode: '121',
+    imagePath: 'assets/images/dashboard-2.png',
+    label: 'Dashboard Sparepart SAMP',
+    route: RoutesConstant.dashboardSparepartsamp,
+  ),
+];
 
 class ActivityMenuComponent extends HookWidget {
   const ActivityMenuComponent({super.key});
@@ -19,10 +140,23 @@ class ActivityMenuComponent extends HookWidget {
   Widget build(BuildContext context) {
     useEffect(() => null);
     final state = Provider.of<MenuState>(context);
-    final level = state.getEntryLevelId.trim();
-    if (level != '53' && level != '00') {
+    final entryLevelFuture = useMemoized(() async {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString('EntryLevelID') ?? '';
+    });
+    final entryLevelSnapshot = useFuture(entryLevelFuture);
+    final policy = MenuAccessPolicy.fromState(
+      state,
+      fallbackLevel: entryLevelSnapshot.data ?? '',
+    );
+
+    if (!policy.canViewSalesActivity) {
       return const SizedBox.shrink();
     }
+
+    final visibleEntries = _activityEntries
+        .where((entry) => policy.canViewSalesActivityItem(entry.accessCode))
+        .toList();
 
     return SizedBox(
       width: double.infinity,
@@ -38,42 +172,19 @@ class ActivityMenuComponent extends HookWidget {
               spacing: spacing,
               runSpacing: spacing,
               alignment: WrapAlignment.start,
-              children: [
-                if (state.getSubHeaderList.contains('100'))
-                  _buildMenuItem(context, 'assets/images/maps.png', 'Peta', RoutesConstant.map, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('101'))
-                  _buildMenuItem(context, 'assets/images/destination.png', 'Aktivitas Sales', RoutesConstant.salesActivities, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('110'))
-                  _buildMenuItem(context, 'assets/images/activity.png', 'Aktivitas Manager', RoutesConstant.managerActivities, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('110'))
-                  _buildMenuItem(context, 'assets/images/destination.png', 'Dashboard Pemetaan', RoutesConstant.filterPemetaan, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('111'))
-                  _buildMenuItem(context, 'assets/images/weekly.png', 'Aktivitas Mingguan', RoutesConstant.weeklyActivitiesReport, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('113'))
-                  _buildMenuItem(context, 'assets/images/subdealer.png', 'Aktivitas SubDealer', RoutesConstant.historyAktivitasSubDealer, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('112'))
-                  _buildMenuItem(context, 'assets/images/coin.png', 'Points', RoutesConstant.filterPoint, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('110'))
-                  _buildMenuItem(context, 'assets/images/goal.png', 'Import Target', RoutesConstant.importTargetActivities, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('110'))
-                  _buildMenuItem(context, 'assets/images/progress-report.png', 'Target VS Result', RoutesConstant.targetResult, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('114'))
-                  _buildMenuItem(context, 'assets/images/dashboard.png', 'Dashboard Sales', RoutesConstant.dashboardsales, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('115'))
-                  _buildMenuItem(context, 'assets/images/operation-dealer.png', 'Operational Dealer', RoutesConstant.operationaldealer, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('116'))
-                  _buildMenuItem(context, 'assets/images/dashboard-3.png', 'Dashboard Google Review', RoutesConstant.dashboardgooglereview, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('117'))
-                  _buildMenuItem(context, 'assets/images/operational-sales-spv.png', 'Operational Sales Supervisor', RoutesConstant.operationalsalessupervisor, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('118'))
-                  _buildMenuItem(context, 'assets/images/manpower-condition.png', 'Manpower Condition', RoutesConstant.manpowercondition, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('119'))
-                  _buildMenuItem(context, 'assets/images/network-report.png', 'Network Report', RoutesConstant.networkreport, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('120'))
-                  _buildMenuItem(context, 'assets/images/dashboard-2.png', 'Dashboard Sparepart STSJ', RoutesConstant.dashboardSparepartstsj, state, itemWidth: itemWidth, iconSize: iconSize),
-                if (state.getSubHeaderList.contains('121'))
-                  _buildMenuItem(context, 'assets/images/dashboard-2.png', 'Dashboard Sparepart SAMP', RoutesConstant.dashboardSparepartsamp, state, itemWidth: itemWidth, iconSize: iconSize),
-              ],
+              children: visibleEntries
+                  .map(
+                    (entry) => _buildMenuItem(
+                      context,
+                      entry.imagePath,
+                      entry.label,
+                      entry.route,
+                      state,
+                      itemWidth: itemWidth,
+                      iconSize: iconSize,
+                    ),
+                  )
+                  .toList(),
             );
           },
         ),
