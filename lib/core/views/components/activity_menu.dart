@@ -9,10 +9,8 @@ import 'package:stsj/core/cleanArc/dashboard_service/pages/service_dialog_filter
 import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/dashboard_pemetaan/pages/filter_dashboard.dart';
-import 'package:stsj/external_web/utilities/global.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/router/router_const.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class _ActivityMenuEntry {
   final String accessCode;
@@ -140,14 +138,22 @@ class ActivityMenuComponent extends HookWidget {
   Widget build(BuildContext context) {
     useEffect(() => null);
     final state = Provider.of<MenuState>(context);
-    final entryLevelFuture = useMemoized(() async {
+    final loginpt = Provider.of<PtModel>(context);
+    final prefsFuture = useMemoized(() async {
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString('EntryLevelID') ?? '';
+      return (
+        level: prefs.getString('EntryLevelID') ?? '',
+        company: prefs.getString('CompanyName') ?? '',
+      );
     });
-    final entryLevelSnapshot = useFuture(entryLevelFuture);
+    final prefsSnapshot = useFuture(prefsFuture);
+    final fallbackCompany = loginpt.getPT.isNotEmpty
+        ? loginpt.getPT
+        : (prefsSnapshot.data?.company ?? '');
     final policy = MenuAccessPolicy.fromState(
       state,
-      fallbackLevel: entryLevelSnapshot.data ?? '',
+      fallbackLevel: prefsSnapshot.data?.level ?? '',
+      fallbackCompany: fallbackCompany,
     );
 
     if (!policy.canViewSalesActivity) {
@@ -264,11 +270,6 @@ class ActivityMenuComponent extends HookWidget {
         showDialog(
           context: context,
           builder: (BuildContext context) => PointVsTarget(),
-        );
-      } else if (tooltip == 'Dashboard Google Review') {
-        launchUrl(
-          Uri.parse(linkBIGoogleReview),
-          mode: LaunchMode.platformDefault,
         );
       } else {
         context.goNamed(route);

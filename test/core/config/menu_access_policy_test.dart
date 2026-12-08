@@ -246,6 +246,59 @@ void main() {
       }
     });
 
+    test('EntryLevelID 41 opens Sales Activity exclusively on STSJ', () {
+      final stsjPolicy = MenuAccessPolicy(
+        entryLevelId: '41',
+        companyCode: 'STSJ',
+        headerList: const ['DASHBOARD', 'SALES ACTIVITY'],
+        subHeaderList: const ['000', '100', '114', '116'],
+        companyAuthorization: const ['STSJ', 'SAMP'],
+      );
+
+      expect(stsjPolicy.canViewSalesActivity, isTrue);
+      expect(stsjPolicy.shouldShowCategoryInSidebar('SALES ACTIVITY'), isTrue);
+      expect(stsjPolicy.canViewCategory('SALES ACTIVITY'), isTrue);
+      expect(stsjPolicy.canViewSalesActivityItem('100'), isTrue);
+      expect(stsjPolicy.canViewSalesActivityItem('114'), isTrue);
+      expect(stsjPolicy.canViewSalesActivityItem('116'), isTrue);
+      expect(stsjPolicy.canViewSalesActivityItem('120'), isFalse);
+      expect(
+        stsjPolicy.resolveInitialMenu([
+          _access('SALES ACTIVITY', '114'),
+          _access('DASHBOARD', '000'),
+        ]),
+        equals('activity'),
+      );
+      expect(stsjPolicy.resolveActiveMenu('activity'), equals('activity'));
+
+      for (final otherCompany in ['SAMP', 'RSSM', '']) {
+        final otherPolicy = MenuAccessPolicy(
+          entryLevelId: '41',
+          companyCode: otherCompany,
+          headerList: const ['DASHBOARD', 'SALES ACTIVITY'],
+          subHeaderList: const ['000', '100', '114'],
+          companyAuthorization: const ['STSJ', 'SAMP', 'RSSM'],
+        );
+
+        expect(
+          otherPolicy.canViewSalesActivity,
+          isFalse,
+          reason: 'Expected Sales Activity blocked for EntryLevelID 41 on $otherCompany',
+        );
+        expect(otherPolicy.shouldShowCategoryInSidebar('SALES ACTIVITY'), isFalse);
+        expect(otherPolicy.canViewCategory('SALES ACTIVITY'), isFalse);
+        expect(otherPolicy.canViewSalesActivityItem('100'), isFalse);
+        expect(
+          otherPolicy.resolveInitialMenu([
+            _access('SALES ACTIVITY', '114'),
+            _access('DASHBOARD', '000'),
+          ]),
+          equals('dashboard'),
+        );
+        expect(otherPolicy.resolveActiveMenu('activity'), equals('dashboard'));
+      }
+    });
+
     test('Standard EntryLevelID skips Sales Activity on initial menu resolution', () {
       final policy = MenuAccessPolicy(
         entryLevelId: '13',

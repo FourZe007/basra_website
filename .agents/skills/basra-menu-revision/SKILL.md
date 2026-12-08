@@ -12,7 +12,7 @@ description: >-
 Follow this checklist whenever revising menu visibility or adding/restoring menus in `basra_website`.
 
 ## 1. Clarify Scope Before Editing
-1. Confirm the **target category** (`DASHBOARD`, `AUTHORIZATION`, `INFORMATION`, `TOOLS`; remember `SALES ACTIVITY` is web-restricted to `'53'` and `'00'`).
+1. Confirm the **target category** (`DASHBOARD`, `AUTHORIZATION`, `INFORMATION`, `TOOLS`; remember `SALES ACTIVITY` is web-restricted to `'53'`, `'00'`, and `'41'` on `STSJ` only).
 2. Confirm **per-PT scoping** (e.g., `STSJ` vs `SAMP` vs all PTs) and whether the user's `DataDT` has different `EntryLevelID` values per PT (requiring `loginEntryLevelId`).
 3. Confirm whether the menu is gated by backend `subHeaderList` codes, `companyAuthorization`, or a synthetic `MenuAccessPolicy` code.
 

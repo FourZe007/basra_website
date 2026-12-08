@@ -10,6 +10,7 @@ class MenuAccessPolicy {
   // ── Role / EntryLevelID constants ──────────────────────────────────────────
   static const String bookingOnlyLevel = '50';
   static const Set<String> salesActivityLevels = {'53', '00'};
+  static const Set<String> stsjSalesActivityLevels = {'41'};
   static const String sparepartDashboardLevel = '36';
 
   // ── Special synthetic access codes (not backed by subHeaderList) ───────────
@@ -79,8 +80,15 @@ class MenuAccessPolicy {
   static bool isBookingOnlyLevel(String level) =>
       level.trim() == bookingOnlyLevel;
 
-  static bool isSalesActivityAllowedLevel(String level) =>
-      salesActivityLevels.contains(level.trim());
+  static bool isSalesActivityAllowedLevel(
+    String level, {
+    String companyCode = '',
+  }) {
+    final normalizedLevel = level.trim();
+    if (salesActivityLevels.contains(normalizedLevel)) return true;
+    return companyCode.trim().toUpperCase() == 'STSJ' &&
+        stsjSalesActivityLevels.contains(normalizedLevel);
+  }
 
   static bool isSparepartDashboardAllowedLevel(String level) =>
       level.trim() == sparepartDashboardLevel;
@@ -89,7 +97,10 @@ class MenuAccessPolicy {
 
   bool get isBookingOnly => isBookingOnlyLevel(entryLevelId);
 
-  bool get canViewSalesActivity => isSalesActivityAllowedLevel(entryLevelId);
+  bool get canViewSalesActivity => isSalesActivityAllowedLevel(
+        entryLevelId,
+        companyCode: companyCode,
+      );
 
   bool get isSparepartDashboardLevel =>
       isSparepartDashboardAllowedLevel(entryLevelId) ||

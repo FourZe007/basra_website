@@ -80,8 +80,11 @@ class _MenuPagesState extends State<MenuPages>
       valueListenable: state.getStaticMenuNotifier,
       builder: (context, activeMenu, _) {
         Widget content;
-        final resolvedMenu =
-            MenuAccessPolicy.fromState(state).resolveActiveMenu(activeMenu);
+        final loginpt = Provider.of<PtModel>(context);
+        final resolvedMenu = MenuAccessPolicy.fromState(
+          state,
+          fallbackCompany: loginpt.getPT,
+        ).resolveActiveMenu(activeMenu);
 
         if (resolvedMenu == 'dashboard') {
           content = const DashboardMenuComponent();
