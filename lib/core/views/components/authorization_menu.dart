@@ -66,6 +66,15 @@ class AuthorizationMenuComponent extends HookWidget {
                     itemWidth: itemWidth,
                     iconSize: iconSize,
                   ),
+                if (policy.canViewAuthorizationItem('203'))
+                  _buildMenuItem(
+                    context,
+                    imagePath: 'assets/images/authorization.png',
+                    label: 'Approval Dashboard',
+                    route: RoutesConstant.approvaldashboard,
+                    itemWidth: itemWidth,
+                    iconSize: iconSize,
+                  ),
               ],
             );
           },

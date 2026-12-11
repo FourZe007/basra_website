@@ -6,11 +6,13 @@ import 'package:provider/provider.dart';
 import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/core/providers/refresh_detector.dart';
+import 'package:stsj/core/views/approval/approval_dashboard/ApprovalDashboardPage.dart';
 import 'package:stsj/core/views/components/authorization_menu.dart';
 import 'package:stsj/core/views/components/dashboard_menu.dart';
 import 'package:stsj/core/views/components/report_menu.dart';
 import 'package:stsj/core/views/components/activity_menu.dart';
 import 'package:stsj/core/views/components/tools_menu.dart';
+import 'package:stsj/global/globalVar.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/global/widget/app_bar.dart';
 
@@ -26,8 +28,7 @@ class MenuPages extends StatefulWidget {
   State<MenuPages> createState() => _MenuPagesState();
 }
 
-class _MenuPagesState extends State<MenuPages>
-    with AutomaticKeepAliveClientMixin<MenuPages> {
+class _MenuPagesState extends State<MenuPages> with AutomaticKeepAliveClientMixin<MenuPages> {
   late RefreshDetector refreshDetector;
 
   // ── Breakpoints ────────────────────────────────────────────────────────────
@@ -51,6 +52,11 @@ class _MenuPagesState extends State<MenuPages>
     final savedLevel = prefs.getString('EntryLevelID') ?? '';
     final savedLoginLevel = prefs.getString('LoginEntryLevelID') ?? '';
     final savedCompany = prefs.getString('CompanyName') ?? '';
+
+    GlobalVar.username = prefs.getString("UserID") ?? '';
+    GlobalVar.CompanyID = prefs.getString("PT") ?? '';
+    GlobalVar.userid = prefs.getString("EmployeeID") ?? '';
+
     var updated = false;
     if (state.getEntryLevelId.isEmpty && savedLevel.isNotEmpty) {
       state.entryLevelId = savedLevel;
@@ -65,8 +71,7 @@ class _MenuPagesState extends State<MenuPages>
       updated = true;
     }
     if (updated && mounted) setState(() {});
-    if (MenuAccessPolicy.isBookingOnlyLevel(
-        state.getEntryLevelId.isNotEmpty ? state.getEntryLevelId : savedLevel)) {
+    if (MenuAccessPolicy.isBookingOnlyLevel(state.getEntryLevelId.isNotEmpty ? state.getEntryLevelId : savedLevel)) {
       state.setStaticMenuNotifier('dashboard');
     }
   }
@@ -96,6 +101,9 @@ class _MenuPagesState extends State<MenuPages>
           content = const ReportMenuComponent();
         } else if (resolvedMenu == 'tools') {
           content = const ToolsMenuComponent();
+        } else if (resolvedMenu == 'approval') {
+          debugPrint("isi resolved menu else ${GlobalVar.username}");
+          content = DashboardApprovalPage(0, "51", "98", "STSJ", GlobalVar.userid, GlobalVar.username);
         } else {
           content = _buildWelcomePanel(context, state);
         }
@@ -145,7 +153,6 @@ class _MenuPagesState extends State<MenuPages>
           Text(
             'Selamat datang, ${state.getUserId.isNotEmpty ? state.getUserId : 'User'}',
             style: const TextStyle(
-              
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
@@ -155,7 +162,6 @@ class _MenuPagesState extends State<MenuPages>
           const Text(
             'Pilih menu dari sidebar untuk memulai.',
             style: TextStyle(
-              
               fontSize: 13,
               color: AppColors.textSecondary,
             ),
@@ -189,8 +195,7 @@ class _MenuPagesState extends State<MenuPages>
       ),
       child: Row(
         children: [
-          const Icon(Icons.business_outlined,
-              size: 14, color: AppColors.textMuted),
+          const Icon(Icons.business_outlined, size: 14, color: AppColors.textMuted),
           const SizedBox(width: 6),
           ValueListenableBuilder<String>(
             valueListenable: state.getStaticMenuNotifier,
@@ -205,7 +210,6 @@ class _MenuPagesState extends State<MenuPages>
               return Text(
                 categoryLabels[activeMenu] ?? 'Menu',
                 style: const TextStyle(
-                  
                   fontSize: 11.5,
                   color: AppColors.textSecondary,
                 ),
@@ -234,9 +238,7 @@ class _MenuPagesState extends State<MenuPages>
 
           // Main menu content
           Expanded(
-            child: state.headerList.isEmpty
-                ? _buildLoading()
-                : _buildContentPanel(context, state, false),
+            child: state.headerList.isEmpty ? _buildLoading() : _buildContentPanel(context, state, false),
           ),
         ],
       ),
@@ -260,9 +262,7 @@ class _MenuPagesState extends State<MenuPages>
 
           // Main menu content
           Expanded(
-            child: state.headerList.isEmpty
-                ? _buildLoading()
-                : _buildContentPanel(context, state, true),
+            child: state.headerList.isEmpty ? _buildLoading() : _buildContentPanel(context, state, true),
           ),
         ],
       ),

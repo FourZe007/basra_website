@@ -26,9 +26,7 @@ class _AppShellState extends State<AppShell> {
     final state = Provider.of<MenuState>(context);
     bool isDesktopLayout = MediaQuery.sizeOf(context).width >= kTabletBreakpoint;
 
-    return isDesktopLayout
-        ? _desktopView(context, state)
-        : _mobileView(context, state);
+    return isDesktopLayout ? _desktopView(context, state) : _mobileView(context, state);
   }
 
   Widget _desktopView(BuildContext context, MenuState state) {
@@ -54,7 +52,7 @@ class _AppShellState extends State<AppShell> {
   Widget _mobileView(BuildContext context, MenuState state) {
     return Scaffold(
       key: appShellScaffoldKey,
-      backgroundColor: AppColors.primaryBackground,
+      backgroundColor: const Color.fromARGB(255, 66, 42, 42),
       // No AppBar here! The child provides its own.
       drawer: Drawer(
         backgroundColor: Colors.transparent,

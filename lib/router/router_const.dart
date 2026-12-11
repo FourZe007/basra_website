@@ -51,6 +51,8 @@ class RoutesConstant {
   static String fpm3rdDashboard = 'fpm3rdDashboard';
   static String fpm4thDashboard = 'fpm4thDashboard';
   static String fpm5thDashboard = 'fpm5thDashboard';
+  // new
+
   // ~:Information Section:~
   static String absentHistory = 'absentHistory';
   static String browseSalesman = 'browseSalesman';
@@ -58,6 +60,8 @@ class RoutesConstant {
   static String serviceHistory = 'serviceHistory';
   static String mdsSparepartStock = 'mdsSparepartStock';
   // ~:NEW:~
+
+  static String approvaldashboard = 'approvaldashboard';
 
   static String dashboardService = "dashboardService";
 

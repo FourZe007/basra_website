@@ -22,6 +22,7 @@ import 'package:stsj/core/views/activities/map.dart';
 import 'package:stsj/core/views/activities/route_details.dart';
 import 'package:stsj/core/views/activities/weekly_activities_report.dart';
 import 'package:stsj/core/views/app_shell.dart';
+import 'package:stsj/core/views/approval/approval_dashboard/ApprovalDashboardPage.dart';
 import 'package:stsj/core/views/report/absent_history.dart';
 import 'package:stsj/core/views/report/bike_history.dart';
 import 'package:stsj/core/views/report/browse_salesman.dart';
@@ -79,6 +80,8 @@ class RouterSettings {
 
     if (prefs.getBool("Status") == true) {
       GlobalVar.username = prefs.getString("UserID") ?? '';
+      GlobalVar.CompanyID = prefs.getString("PT") ?? '';
+      GlobalVar.userid = prefs.getString("EmployeeID") ?? '';
       return null;
     }
 
@@ -121,468 +124,475 @@ class RouterSettings {
                   return MaterialPage(child: ReportPages());
                 },
               ),
-          // ~:NEW:~
-          GoRoute(
-            name: RoutesConstant.fpm1stDashboard,
-            path: 'dashboard',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: Dashboard1Page());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.fpm2ndDashboard,
-            path: 'dailyBengkel',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: Dashboard2Page());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.fpm3rdDashboard,
-            path: 'dailyMekanik',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: Dashboard3Page());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.fpm4thDashboard,
-            path: 'bengkelBulanan',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: Dashboard4Page());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.fpmImportExcel,
-            path: 'importExcel',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: ImportExcel());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.bookingService,
-            path: 'bookingService',
-            pageBuilder: (context, state) {
-              return const MaterialPage(child: BookingServiceMainPage());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.branchFreeStock,
-            path: 'branchFreeStock',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: BranchFreeStockPage());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.fpm5thDashboard,
-            path: 'memberReport',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: Dashboard5Page());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.absentHistory,
-            path: 'absentHistory',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: AbsentHistoryPage());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.browseSalesman,
-            path: 'browseSalesman',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: BrowseSalesmanPage());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.bikesHistory,
-            path: 'bikesHistory',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: BikesHistoryPage());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.serviceHistory,
-            path: 'serviceHistory',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: ServiceHistoryPage());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.mdsSparepartStock,
-            path: 'mdsSparepartStock',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: MdsSparepartStockPage());
-            },
-          ),
-          // ~:NEW:~
-          GoRoute(
-            name: RoutesConstant.menu,
-            path: 'menu',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: MenuPages());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.otorisasiMutasi,
-            path: 'otorisasiMutasi',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: OtorisasiMutasiPages());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.otorisasi,
-            path: 'authorization',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: OtoriasiPages());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.dashboardService,
-            path: 'dashboardService',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: DashboardServiceMain());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.delivery,
-            path: 'delivery',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: DeliveryPage());
-            },
-            routes: [
+              // ~:NEW:~
               GoRoute(
-                name: RoutesConstant.mapDelivery,
-                path: 'detilMap',
+                name: RoutesConstant.fpm1stDashboard,
+                path: 'dashboard',
                 pageBuilder: (context, state) {
-                  return MaterialPage(child: DeliveryMap());
-                },
-              ),
-            ],
-          ),
-          GoRoute(
-            name: RoutesConstant.deliveryApproval,
-            path: 'deliveryApproval',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: DeliveryApproval());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.deliveryMonthly,
-            path: 'deliveryMonthly',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: DeliveryMonthly());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.picking,
-            path: 'picking',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PickingPage());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.packing,
-            path: 'packing',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PackingPage());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.service,
-            path: 'service',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: ServiceInput());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.authorizationSPK,
-            path: 'otorisasiSPK',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: OtorisasiSPK());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.salesDashboard,
-            path: 'salesDashboard',
-            builder: (context, state) => SalesPages(),
-            routes: [
-              GoRoute(
-                name: RoutesConstant.salesDashboardkab,
-                path: 'areakab',
-                pageBuilder: (context, state) {
-                  return MaterialPage(child: ListKabAreaPages());
+                  return MaterialPage(child: Dashboard1Page());
                 },
               ),
               GoRoute(
-                name: RoutesConstant.salesDashboardleasingArea,
-                path: 'leasingArea',
+                name: RoutesConstant.fpm2ndDashboard,
+                path: 'dailyBengkel',
                 pageBuilder: (context, state) {
-                  return MaterialPage(child: ListAreaPages());
+                  return MaterialPage(child: Dashboard2Page());
                 },
               ),
               GoRoute(
-                name: RoutesConstant.salesDashboardareaGroup,
-                path: 'areaGroup',
+                name: RoutesConstant.fpm3rdDashboard,
+                path: 'dailyMekanik',
                 pageBuilder: (context, state) {
-                  return MaterialPage(child: GroupAreaPages());
+                  return MaterialPage(child: Dashboard3Page());
                 },
               ),
               GoRoute(
-                name: RoutesConstant.salesDashboardleasingDP,
-                path: 'leasing-area-dp-category',
+                name: RoutesConstant.fpm4thDashboard,
+                path: 'bengkelBulanan',
                 pageBuilder: (context, state) {
-                  return MaterialPage(child: DPwithCategoryPages());
+                  return MaterialPage(child: Dashboard4Page());
                 },
               ),
               GoRoute(
-                name: RoutesConstant.salesDashboardleasingGroupCC,
-                path: 'leasingGroupCC',
+                name: RoutesConstant.fpmImportExcel,
+                path: 'importExcel',
                 pageBuilder: (context, state) {
-                  return MaterialPage(child: GroupLeasingCCAreaPages());
+                  return MaterialPage(child: ImportExcel());
                 },
               ),
               GoRoute(
-                name: RoutesConstant.salesDashboardtipe,
-                path: 'kategoriTipe',
+                name: RoutesConstant.bookingService,
+                path: 'bookingService',
                 pageBuilder: (context, state) {
-                  return MaterialPage(child: ListCategoryTotal());
+                  return const MaterialPage(child: BookingServiceMainPage());
                 },
               ),
               GoRoute(
-                name: RoutesConstant.salesDashboardtipeDaily,
-                path: 'kategoriDaily',
+                name: RoutesConstant.branchFreeStock,
+                path: 'branchFreeStock',
                 pageBuilder: (context, state) {
-                  return MaterialPage(child: ListSTUbyDate());
+                  return MaterialPage(child: BranchFreeStockPage());
                 },
               ),
-            ],
-          ),
-          // ~:NEW:~
-          // Maps
-          GoRoute(
-            name: RoutesConstant.map,
-            path: 'map',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: MapPage());
-            },
-            routes: [
               GoRoute(
-                name: RoutesConstant.carouselRouteDetails,
-                path: 'carouselRouteDetails',
+                name: RoutesConstant.approvaldashboard,
+                path: 'approvaldashboard',
                 pageBuilder: (context, state) {
-                  return MaterialPage(child: CarouselRouteDetailsPage());
+                  return MaterialPage(child: DashboardApprovalPage(0, "51", "98", "STSJ", GlobalVar.userid, GlobalVar.username));
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.fpm5thDashboard,
+                path: 'memberReport',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: Dashboard5Page());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.absentHistory,
+                path: 'absentHistory',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: AbsentHistoryPage());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.browseSalesman,
+                path: 'browseSalesman',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: BrowseSalesmanPage());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.bikesHistory,
+                path: 'bikesHistory',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: BikesHistoryPage());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.serviceHistory,
+                path: 'serviceHistory',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: ServiceHistoryPage());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.mdsSparepartStock,
+                path: 'mdsSparepartStock',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: MdsSparepartStockPage());
+                },
+              ),
+              // ~:NEW:~
+              GoRoute(
+                name: RoutesConstant.menu,
+                path: 'menu',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: MenuPages());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.otorisasiMutasi,
+                path: 'otorisasiMutasi',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: OtorisasiMutasiPages());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.otorisasi,
+                path: 'authorization',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: OtoriasiPages());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.dashboardService,
+                path: 'dashboardService',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: DashboardServiceMain());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.delivery,
+                path: 'delivery',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: DeliveryPage());
                 },
                 routes: [
                   GoRoute(
-                    name: RoutesConstant.carouselImageView,
-                    path: 'carouselImageView',
+                    name: RoutesConstant.mapDelivery,
+                    path: 'detilMap',
                     pageBuilder: (context, state) {
-                      return MaterialPage(child: ImageView());
+                      return MaterialPage(child: DeliveryMap());
                     },
                   ),
                 ],
               ),
               GoRoute(
-                name: RoutesConstant.routeDetails,
-                path: 'routeDetails',
+                name: RoutesConstant.deliveryApproval,
+                path: 'deliveryApproval',
                 pageBuilder: (context, state) {
-                  return MaterialPage(child: RouteDetailsPage());
+                  return MaterialPage(child: DeliveryApproval());
                 },
+              ),
+              GoRoute(
+                name: RoutesConstant.deliveryMonthly,
+                path: 'deliveryMonthly',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: DeliveryMonthly());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.picking,
+                path: 'picking',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PickingPage());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.packing,
+                path: 'packing',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PackingPage());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.service,
+                path: 'service',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: ServiceInput());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.authorizationSPK,
+                path: 'otorisasiSPK',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: OtorisasiSPK());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.salesDashboard,
+                path: 'salesDashboard',
+                builder: (context, state) => SalesPages(),
                 routes: [
                   GoRoute(
-                    name: RoutesConstant.routeImageView,
-                    path: 'routeImageView',
+                    name: RoutesConstant.salesDashboardkab,
+                    path: 'areakab',
                     pageBuilder: (context, state) {
-                      return MaterialPage(child: ImageView());
+                      return MaterialPage(child: ListKabAreaPages());
+                    },
+                  ),
+                  GoRoute(
+                    name: RoutesConstant.salesDashboardleasingArea,
+                    path: 'leasingArea',
+                    pageBuilder: (context, state) {
+                      return MaterialPage(child: ListAreaPages());
+                    },
+                  ),
+                  GoRoute(
+                    name: RoutesConstant.salesDashboardareaGroup,
+                    path: 'areaGroup',
+                    pageBuilder: (context, state) {
+                      return MaterialPage(child: GroupAreaPages());
+                    },
+                  ),
+                  GoRoute(
+                    name: RoutesConstant.salesDashboardleasingDP,
+                    path: 'leasing-area-dp-category',
+                    pageBuilder: (context, state) {
+                      return MaterialPage(child: DPwithCategoryPages());
+                    },
+                  ),
+                  GoRoute(
+                    name: RoutesConstant.salesDashboardleasingGroupCC,
+                    path: 'leasingGroupCC',
+                    pageBuilder: (context, state) {
+                      return MaterialPage(child: GroupLeasingCCAreaPages());
+                    },
+                  ),
+                  GoRoute(
+                    name: RoutesConstant.salesDashboardtipe,
+                    path: 'kategoriTipe',
+                    pageBuilder: (context, state) {
+                      return MaterialPage(child: ListCategoryTotal());
+                    },
+                  ),
+                  GoRoute(
+                    name: RoutesConstant.salesDashboardtipeDaily,
+                    path: 'kategoriDaily',
+                    pageBuilder: (context, state) {
+                      return MaterialPage(child: ListSTUbyDate());
                     },
                   ),
                 ],
               ),
+              // ~:NEW:~
+              // Maps
+              GoRoute(
+                name: RoutesConstant.map,
+                path: 'map',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: MapPage());
+                },
+                routes: [
+                  GoRoute(
+                    name: RoutesConstant.carouselRouteDetails,
+                    path: 'carouselRouteDetails',
+                    pageBuilder: (context, state) {
+                      return MaterialPage(child: CarouselRouteDetailsPage());
+                    },
+                    routes: [
+                      GoRoute(
+                        name: RoutesConstant.carouselImageView,
+                        path: 'carouselImageView',
+                        pageBuilder: (context, state) {
+                          return MaterialPage(child: ImageView());
+                        },
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    name: RoutesConstant.routeDetails,
+                    path: 'routeDetails',
+                    pageBuilder: (context, state) {
+                      return MaterialPage(child: RouteDetailsPage());
+                    },
+                    routes: [
+                      GoRoute(
+                        name: RoutesConstant.routeImageView,
+                        path: 'routeImageView',
+                        pageBuilder: (context, state) {
+                          return MaterialPage(child: ImageView());
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              GoRoute(
+                name: RoutesConstant.salesActivities,
+                path: 'salesActivities',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: SalesActivitiesPage());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.managerActivities,
+                path: 'managerActivities',
+                pageBuilder: (context, state) {
+                  //return MaterialPage(child: ManagerActivitiesPage());
+                  return MaterialPage(child: ManagerActivities2());
+                },
+                // routes: [
+                //   GoRoute(
+                //     name: RoutesConstant.managerActivitiesInMap,
+                //     path: 'managerActivitiesInMap',
+                //     pageBuilder: (context, state) {
+                //       return MaterialPage(child: OpenMap());
+                //     },
+                //   ),
+                // ],
+              ),
+              GoRoute(
+                name: RoutesConstant.filterPemetaan,
+                path: 'filterPemetaan',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: FilterDashboard());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.filterPoint,
+                path: 'filterPoint',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: FilterPage());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.targetResult,
+                path: 'targetResult',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PointVsTarget());
+                },
+              ),
+              // GoRoute(
+              //   name: RoutesConstant.activitiesPoint,
+              //   path: 'activitiesPoint',
+              //   pageBuilder: (context, state) {
+              //     return MaterialPage(child: FilterPage());
+              //   },
+              // routes: [
+              //   GoRoute(
+              //     name: RoutesConstant.editActivitiesPoint,
+              //     path: 'editActivitiesPoint',
+              //     pageBuilder: (context, state) {
+              //       return MaterialPage(child: EditActivitiesPoint());
+              //     },
+              //   ),
+              // ],
+              //),
+              GoRoute(
+                name: RoutesConstant.importTargetActivities,
+                path: 'importTargetActivites',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: ImportTargetDealer());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.pdcaNetwork,
+                path: 'network',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: MonitoringNetwork());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.pdcaNetwork1,
+                path: 'network1',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: MonitoringNetwork());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.pdcaNetwork2,
+                path: 'network2',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: MonitoringNetwork());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.weeklyActivitiesReport,
+                path: 'weeklyActivitiesReport',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: WeeklyActivitiesReport());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.importAlokasiBM,
+                path: 'importAlokasiBM',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PImportAlokasiBM());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.koreksiAlokasiBM,
+                path: 'koreksiAlokasiBM',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PKoreksiAlokasiBM());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.historyAktivitasSubDealer,
+                path: 'historyAktivitasSubDealer',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PSubDealerHistory());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.importCetakQR,
+                path: 'importCetakQR',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PImportCetakQR());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.dashboardsales,
+                path: 'dashboardsales',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PWebBIMktUnit());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.operationaldealer,
+                path: 'operationaldealer',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PWebBiMktOperationalDealer());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.dashboardgooglereview,
+                path: 'dashboardgooglereview',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PWebBIMktGoogleReview());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.operationalsalessupervisor,
+                path: 'operationalsalessupervisor',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PWebBiMktOperationalSalesSpv());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.manpowercondition,
+                path: 'manpowercondition',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PWebBiMktManpowerCondition());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.networkreport,
+                path: 'networkreport',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PWebBiMktNetworkReport());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.dashboardSparepartstsj,
+                path: 'dashboardSparepartSTSJ',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PWebBIPartSTSJ());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.dashboardSparepartsamp,
+                path: 'dashboardSparepartSAMP',
+                pageBuilder: (context, state) {
+                  return MaterialPage(child: PWebBIPartSAMP());
+                },
+              ),
+              // ~:NEW:~
             ],
           ),
-          GoRoute(
-            name: RoutesConstant.salesActivities,
-            path: 'salesActivities',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: SalesActivitiesPage());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.managerActivities,
-            path: 'managerActivities',
-            pageBuilder: (context, state) {
-              //return MaterialPage(child: ManagerActivitiesPage());
-              return MaterialPage(child: ManagerActivities2());
-            },
-            // routes: [
-            //   GoRoute(
-            //     name: RoutesConstant.managerActivitiesInMap,
-            //     path: 'managerActivitiesInMap',
-            //     pageBuilder: (context, state) {
-            //       return MaterialPage(child: OpenMap());
-            //     },
-            //   ),
-            // ],
-          ),
-          GoRoute(
-            name: RoutesConstant.filterPemetaan,
-            path: 'filterPemetaan',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: FilterDashboard());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.filterPoint,
-            path: 'filterPoint',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: FilterPage());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.targetResult,
-            path: 'targetResult',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PointVsTarget());
-            },
-          ),
-          // GoRoute(
-          //   name: RoutesConstant.activitiesPoint,
-          //   path: 'activitiesPoint',
-          //   pageBuilder: (context, state) {
-          //     return MaterialPage(child: FilterPage());
-          //   },
-          // routes: [
-          //   GoRoute(
-          //     name: RoutesConstant.editActivitiesPoint,
-          //     path: 'editActivitiesPoint',
-          //     pageBuilder: (context, state) {
-          //       return MaterialPage(child: EditActivitiesPoint());
-          //     },
-          //   ),
-          // ],
-          //),
-          GoRoute(
-            name: RoutesConstant.importTargetActivities,
-            path: 'importTargetActivites',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: ImportTargetDealer());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.pdcaNetwork,
-            path: 'network',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: MonitoringNetwork());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.pdcaNetwork1,
-            path: 'network1',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: MonitoringNetwork());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.pdcaNetwork2,
-            path: 'network2',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: MonitoringNetwork());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.weeklyActivitiesReport,
-            path: 'weeklyActivitiesReport',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: WeeklyActivitiesReport());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.importAlokasiBM,
-            path: 'importAlokasiBM',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PImportAlokasiBM());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.koreksiAlokasiBM,
-            path: 'koreksiAlokasiBM',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PKoreksiAlokasiBM());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.historyAktivitasSubDealer,
-            path: 'historyAktivitasSubDealer',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PSubDealerHistory());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.importCetakQR,
-            path: 'importCetakQR',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PImportCetakQR());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.dashboardsales,
-            path: 'dashboardsales',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PWebBIMktUnit());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.operationaldealer,
-            path: 'operationaldealer',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PWebBiMktOperationalDealer());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.dashboardgooglereview,
-            path: 'dashboardgooglereview',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PWebBIMktGoogleReview());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.operationalsalessupervisor,
-            path: 'operationalsalessupervisor',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PWebBiMktOperationalSalesSpv());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.manpowercondition,
-            path: 'manpowercondition',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PWebBiMktManpowerCondition());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.networkreport,
-            path: 'networkreport',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PWebBiMktNetworkReport());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.dashboardSparepartstsj,
-            path: 'dashboardSparepartSTSJ',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PWebBIPartSTSJ());
-            },
-          ),
-          GoRoute(
-            name: RoutesConstant.dashboardSparepartsamp,
-            path: 'dashboardSparepartSAMP',
-            pageBuilder: (context, state) {
-              return MaterialPage(child: PWebBIPartSAMP());
-            },
-          ),
-          // ~:NEW:~
         ],
-      ),
-      ],
       ),
     ],
     errorBuilder: (context, state) => const NotFoundScreen(),

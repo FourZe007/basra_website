@@ -20,6 +20,7 @@ class _SidebarItem {
   final IconData icon;
   final String routeName;
   final String accessCode;
+
   /// When true, tapping opens a dialog rather than navigating to the route.
   final bool isDialogRoute;
 
@@ -36,7 +37,7 @@ class _SidebarCategory {
   final String label;
   final IconData icon;
   final String categoryKey; // matches headerList entries
-  final String menuValue;   // matches staticMenuNotifier values
+  final String menuValue; // matches staticMenuNotifier values
   final List<_SidebarItem> items;
 
   const _SidebarCategory({
@@ -60,18 +61,34 @@ const List<_SidebarCategory> _catalog = [
     categoryKey: 'DASHBOARD',
     menuValue: 'dashboard',
     items: [
-      _SidebarItem(label: 'Sales Dashboard',    icon: Icons.bar_chart_rounded,        routeName: 'salesDashboard',    accessCode: '000'),
-      _SidebarItem(label: 'Dashboard Service',  icon: Icons.build_circle_outlined,    routeName: 'dashboardService',  accessCode: '002', isDialogRoute: true),
-      _SidebarItem(label: 'Delivery',           icon: Icons.local_shipping_outlined,  routeName: 'delivery',          accessCode: '003'),
-      _SidebarItem(label: 'Delivery Approval',  icon: Icons.verified_outlined,        routeName: 'deliveryApproval',  accessCode: '006'),
-      _SidebarItem(label: 'Delivery Monthly',   icon: Icons.calendar_month_outlined,  routeName: 'deliveryMonthly',   accessCode: '007'),
-      _SidebarItem(label: 'Picking',            icon: Icons.fact_check_outlined,      routeName: 'picking',           accessCode: '004'),
-      _SidebarItem(label: 'Packing',            icon: Icons.inventory_2_outlined,     routeName: 'packing',           accessCode: '005'),
-      _SidebarItem(label: 'FPM Dashboard',      icon: Icons.analytics_outlined,       routeName: 'fpmDashboard',      accessCode: MenuAccessPolicy.sampFpmAccessCode, isDialogRoute: true),
-      _SidebarItem(label: 'FPM Import Excel',   icon: Icons.upload_file_outlined,     routeName: 'fpmImportExcel',    accessCode: MenuAccessPolicy.sampFpmAccessCode),
-      _SidebarItem(label: 'Booking Service',    icon: Icons.calendar_month_outlined,  routeName: 'bookingService',    accessCode: MenuAccessPolicy.sampFpmAccessCode),
-      _SidebarItem(label: 'Sparepart STSJ',     icon: Icons.build_outlined,           routeName: 'dashboardSparepartSTSJ', accessCode: MenuAccessPolicy.sparepartStsjAccessCode),
-      _SidebarItem(label: 'Sparepart SAMP',     icon: Icons.build_outlined,           routeName: 'dashboardSparepartSAMP', accessCode: MenuAccessPolicy.sparepartSampAccessCode),
+      _SidebarItem(label: 'Sales Dashboard', icon: Icons.bar_chart_rounded, routeName: 'salesDashboard', accessCode: '000'),
+      _SidebarItem(
+          label: 'Dashboard Service', icon: Icons.build_circle_outlined, routeName: 'dashboardService', accessCode: '002', isDialogRoute: true),
+      _SidebarItem(label: 'Delivery', icon: Icons.local_shipping_outlined, routeName: 'delivery', accessCode: '003'),
+      _SidebarItem(label: 'Delivery Approval', icon: Icons.verified_outlined, routeName: 'deliveryApproval', accessCode: '006'),
+      _SidebarItem(label: 'Delivery Monthly', icon: Icons.calendar_month_outlined, routeName: 'deliveryMonthly', accessCode: '007'),
+      _SidebarItem(label: 'Picking', icon: Icons.fact_check_outlined, routeName: 'picking', accessCode: '004'),
+      _SidebarItem(label: 'Packing', icon: Icons.inventory_2_outlined, routeName: 'packing', accessCode: '005'),
+      _SidebarItem(
+          label: 'FPM Dashboard',
+          icon: Icons.analytics_outlined,
+          routeName: 'fpmDashboard',
+          accessCode: MenuAccessPolicy.sampFpmAccessCode,
+          isDialogRoute: true),
+      _SidebarItem(
+          label: 'FPM Import Excel', icon: Icons.upload_file_outlined, routeName: 'fpmImportExcel', accessCode: MenuAccessPolicy.sampFpmAccessCode),
+      _SidebarItem(
+          label: 'Booking Service', icon: Icons.calendar_month_outlined, routeName: 'bookingService', accessCode: MenuAccessPolicy.sampFpmAccessCode),
+      _SidebarItem(
+          label: 'Sparepart STSJ',
+          icon: Icons.build_outlined,
+          routeName: 'dashboardSparepartSTSJ',
+          accessCode: MenuAccessPolicy.sparepartStsjAccessCode),
+      _SidebarItem(
+          label: 'Sparepart SAMP',
+          icon: Icons.build_outlined,
+          routeName: 'dashboardSparepartSAMP',
+          accessCode: MenuAccessPolicy.sparepartSampAccessCode),
     ],
   ),
   _SidebarCategory(
@@ -80,23 +97,24 @@ const List<_SidebarCategory> _catalog = [
     categoryKey: 'SALES ACTIVITY',
     menuValue: 'activity',
     items: [
-      _SidebarItem(label: 'Peta',                   icon: Icons.map_outlined,                     routeName: 'maps',                      accessCode: '100'),
-      _SidebarItem(label: 'Aktivitas Sales',         icon: Icons.directions_walk_outlined,         routeName: 'salesActivities',           accessCode: '101'),
-      _SidebarItem(label: 'Aktivitas Manager',       icon: Icons.supervisor_account_outlined,      routeName: 'managerActivities',         accessCode: '110'),
-      _SidebarItem(label: 'Dashboard Pemetaan',      icon: Icons.place_outlined,                   routeName: 'filterPemetaan',            accessCode: '110'),
-      _SidebarItem(label: 'Aktivitas Mingguan',      icon: Icons.summarize_outlined,               routeName: 'weeklyActivitiesReport',    accessCode: '111'),
-      _SidebarItem(label: 'Aktivitas Sub Dealer',    icon: Icons.store_mall_directory_outlined,    routeName: 'historyAktivitasSubDealer', accessCode: '113'),
-      _SidebarItem(label: 'Points',                  icon: Icons.stars_outlined,                   routeName: 'filterPoint',               accessCode: '112'),
-      _SidebarItem(label: 'Import Target',           icon: Icons.upload_rounded,                   routeName: 'importTargetActivites',     accessCode: '110'),
-      _SidebarItem(label: 'Target VS Result',        icon: Icons.track_changes_outlined,           routeName: 'targetResult',              accessCode: '110'),
-      _SidebarItem(label: 'Dashboard Sales',         icon: Icons.leaderboard_outlined,             routeName: 'dashboardsales',            accessCode: '114'),
-      _SidebarItem(label: 'Operational Dealer',      icon: Icons.store_outlined,                   routeName: 'operationaldealer',         accessCode: '115'),
-      _SidebarItem(label: 'Google Review',           icon: Icons.star_outline_rounded,             routeName: 'dashboardgooglereview',     accessCode: '116'),
-      _SidebarItem(label: 'Sales Supervisor',        icon: Icons.manage_accounts_outlined,         routeName: 'operationalsalessupervisor',accessCode: '117'),
-      _SidebarItem(label: 'Manpower Condition',      icon: Icons.groups_outlined,                  routeName: 'manpowercondition',         accessCode: '118'),
-      _SidebarItem(label: 'Network Report',          icon: Icons.network_check_outlined,           routeName: 'networkreport',             accessCode: '119'),
-      _SidebarItem(label: 'Sparepart STSJ',          icon: Icons.build_outlined,                   routeName: 'dashboardSparepartSTSJ',   accessCode: '120'),
-      _SidebarItem(label: 'Sparepart SAMP',          icon: Icons.build_outlined,                   routeName: 'dashboardSparepartSAMP',   accessCode: '121'),
+      _SidebarItem(label: 'Peta', icon: Icons.map_outlined, routeName: 'maps', accessCode: '100'),
+      _SidebarItem(label: 'Aktivitas Sales', icon: Icons.directions_walk_outlined, routeName: 'salesActivities', accessCode: '101'),
+      _SidebarItem(label: 'Aktivitas Manager', icon: Icons.supervisor_account_outlined, routeName: 'managerActivities', accessCode: '110'),
+      _SidebarItem(label: 'Dashboard Pemetaan', icon: Icons.place_outlined, routeName: 'filterPemetaan', accessCode: '110'),
+      _SidebarItem(label: 'Aktivitas Mingguan', icon: Icons.summarize_outlined, routeName: 'weeklyActivitiesReport', accessCode: '111'),
+      _SidebarItem(
+          label: 'Aktivitas Sub Dealer', icon: Icons.store_mall_directory_outlined, routeName: 'historyAktivitasSubDealer', accessCode: '113'),
+      _SidebarItem(label: 'Points', icon: Icons.stars_outlined, routeName: 'filterPoint', accessCode: '112'),
+      _SidebarItem(label: 'Import Target', icon: Icons.upload_rounded, routeName: 'importTargetActivites', accessCode: '110'),
+      _SidebarItem(label: 'Target VS Result', icon: Icons.track_changes_outlined, routeName: 'targetResult', accessCode: '110'),
+      _SidebarItem(label: 'Dashboard Sales', icon: Icons.leaderboard_outlined, routeName: 'dashboardsales', accessCode: '114'),
+      _SidebarItem(label: 'Operational Dealer', icon: Icons.store_outlined, routeName: 'operationaldealer', accessCode: '115'),
+      _SidebarItem(label: 'Google Review', icon: Icons.star_outline_rounded, routeName: 'dashboardgooglereview', accessCode: '116'),
+      _SidebarItem(label: 'Sales Supervisor', icon: Icons.manage_accounts_outlined, routeName: 'operationalsalessupervisor', accessCode: '117'),
+      _SidebarItem(label: 'Manpower Condition', icon: Icons.groups_outlined, routeName: 'manpowercondition', accessCode: '118'),
+      _SidebarItem(label: 'Network Report', icon: Icons.network_check_outlined, routeName: 'networkreport', accessCode: '119'),
+      _SidebarItem(label: 'Sparepart STSJ', icon: Icons.build_outlined, routeName: 'dashboardSparepartSTSJ', accessCode: '120'),
+      _SidebarItem(label: 'Sparepart SAMP', icon: Icons.build_outlined, routeName: 'dashboardSparepartSAMP', accessCode: '121'),
     ],
   ),
   _SidebarCategory(
@@ -105,9 +123,10 @@ const List<_SidebarCategory> _catalog = [
     categoryKey: 'AUTHORIZATION',
     menuValue: 'authorization',
     items: [
-      _SidebarItem(label: 'Otorisasi',        icon: Icons.how_to_reg_outlined,           routeName: 'authorization',  accessCode: '200'),
-      _SidebarItem(label: 'Otorisasi Mutasi', icon: Icons.swap_horiz_rounded,            routeName: 'otorisasiMutasi',accessCode: '201'),
-      _SidebarItem(label: 'Otorisasi SPK',    icon: Icons.assignment_turned_in_outlined, routeName: 'otorisasiSPK',   accessCode: '202'),
+      _SidebarItem(label: 'Otorisasi', icon: Icons.how_to_reg_outlined, routeName: 'authorization', accessCode: '200'),
+      _SidebarItem(label: 'Otorisasi Mutasi', icon: Icons.swap_horiz_rounded, routeName: 'otorisasiMutasi', accessCode: '201'),
+      _SidebarItem(label: 'Otorisasi SPK', icon: Icons.assignment_turned_in_outlined, routeName: 'otorisasiSPK', accessCode: '202'),
+      _SidebarItem(label: 'Approval Dashboard', icon: Icons.home_repair_service_outlined, routeName: 'approvaldashboard', accessCode: '203'),
     ],
   ),
   _SidebarCategory(
@@ -116,27 +135,25 @@ const List<_SidebarCategory> _catalog = [
     categoryKey: 'INFORMATION',
     menuValue: 'report',
     items: [
-      _SidebarItem(label: 'Report',           icon: Icons.bar_chart_rounded,         routeName: 'report',          accessCode: '300'),
-      _SidebarItem(label: 'Riwayat Absensi',  icon: Icons.history_outlined,          routeName: 'absentHistory',   accessCode: '304'),
-      _SidebarItem(label: 'Cari Salesman',    icon: Icons.people_outline_rounded,    routeName: 'browseSalesman',  accessCode: '305'),
+      _SidebarItem(label: 'Report', icon: Icons.bar_chart_rounded, routeName: 'report', accessCode: '300'),
+      _SidebarItem(label: 'Riwayat Absensi', icon: Icons.history_outlined, routeName: 'absentHistory', accessCode: '304'),
+      _SidebarItem(label: 'Cari Salesman', icon: Icons.people_outline_rounded, routeName: 'browseSalesman', accessCode: '305'),
     ],
   ),
   _SidebarCategory(
-    label: 'Tools',
+    label: "Tools",
     icon: Icons.construction_outlined,
     categoryKey: 'TOOLS',
     menuValue: 'tools',
     items: [
-      _SidebarItem(label: 'Service Input',    icon: Icons.home_repair_service_outlined, routeName: 'service',          accessCode: '400'),
-      _SidebarItem(label: 'Free Stock',       icon: Icons.inventory_outlined,           routeName: 'branchFreeStock',  accessCode: '401'),
-      _SidebarItem(label: 'Import Alokasi BM',icon: Icons.file_upload_outlined,         routeName: 'importAlokasiBM',  accessCode: '402'),
-      _SidebarItem(label: 'Koreksi Alokasi',  icon: Icons.edit_note_outlined,           routeName: 'koreksiAlokasiBM', accessCode: '403'),
-      _SidebarItem(label: 'Cetak QR',         icon: Icons.qr_code_rounded,              routeName: 'importCetakQR',    accessCode: '406'),
+      _SidebarItem(label: 'Service Input', icon: Icons.home_repair_service_outlined, routeName: 'service', accessCode: '400'),
+      _SidebarItem(label: 'Free Stock', icon: Icons.inventory_outlined, routeName: 'branchFreeStock', accessCode: '401'),
+      _SidebarItem(label: 'Import Alokasi BM', icon: Icons.file_upload_outlined, routeName: 'importAlokasiBM', accessCode: '402'),
+      _SidebarItem(label: 'Koreksi Alokasi', icon: Icons.edit_note_outlined, routeName: 'koreksiAlokasiBM', accessCode: '403'),
+      _SidebarItem(label: 'Cetak QR', icon: Icons.qr_code_rounded, routeName: 'importCetakQR', accessCode: '406'),
     ],
   ),
 ];
-
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Main sidebar widget
@@ -165,8 +182,7 @@ class CollapsibleSidebar extends StatefulWidget {
   State<CollapsibleSidebar> createState() => _CollapsibleSidebarState();
 }
 
-class _CollapsibleSidebarState extends State<CollapsibleSidebar>
-    with SingleTickerProviderStateMixin {
+class _CollapsibleSidebarState extends State<CollapsibleSidebar> with SingleTickerProviderStateMixin {
   static const double _expandedWidth = 240.0;
   static const double _collapsedWidth = 60.0;
   static const Duration _animDuration = Duration(milliseconds: 220);
@@ -185,6 +201,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
     // Pre-open the active category
     final state = Provider.of<MenuState>(context, listen: false);
     final activeMenu = state.getStaticMenuNotifier.value;
+    // _openCategories.add('APPROVAL');
     for (final cat in _catalog) {
       if (cat.menuValue == activeMenu) {
         _openCategories.add(cat.categoryKey);
@@ -197,9 +214,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
     }
   }
 
-  static const List<String> _companyCodes = [
-    'STSJ', 'RSSM', 'RM', 'SAMP', 'SPAA', 'SS', 'ST', 'SP', 'SPr'
-  ];
+  static const List<String> _companyCodes = ['STSJ', 'RSSM', 'RM', 'SAMP', 'SPAA', 'SS', 'ST', 'SP', 'SPr'];
 
   static const Map<String, String> _companyFullNames = {
     'STSJ': 'SURYA TIMUR SAKTI JATIM',
@@ -219,8 +234,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
 
   MenuAccessPolicy _policy(MenuState state, {String? companyOverride}) {
     final loginpt = Provider.of<PtModel>(context, listen: false);
-    final fallbackCompany = companyOverride ??
-        (loginpt.getPT.isNotEmpty ? loginpt.getPT : _companyName);
+    final fallbackCompany = companyOverride ?? (loginpt.getPT.isNotEmpty ? loginpt.getPT : _companyName);
     return MenuAccessPolicy.fromState(
       state,
       fallbackLevel: _entryLevelId,
@@ -284,12 +298,12 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
       'RSSM': 'assets/images/rssm.png',
       'SAMP': 'assets/images/SAMP.png',
       'SPAA': 'assets/images/SPAA.png',
-      'SS':   'assets/images/SS.png',
-      'ST':   'assets/images/ST.png',
-      'SP':   'assets/images/SP.png',
-      'SPr':  'assets/images/SPr.png',
-      'Spr':  'assets/images/SPr.png',
-      'RM':   'assets/images/RM.png',
+      'SS': 'assets/images/SS.png',
+      'ST': 'assets/images/ST.png',
+      'SP': 'assets/images/SP.png',
+      'SPr': 'assets/images/SPr.png',
+      'Spr': 'assets/images/SPr.png',
+      'RM': 'assets/images/RM.png',
     };
     return map[code] ?? 'assets/images/rssm.png';
   }
@@ -425,9 +439,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
     final state = Provider.of<MenuState>(context);
     final loginpt = Provider.of<PtModel>(context);
 
-    final currentCompany = loginpt.getPT.isNotEmpty
-        ? loginpt.getPT
-        : (state.getCompanyName.isNotEmpty ? state.getCompanyName : _companyName);
+    final currentCompany = loginpt.getPT.isNotEmpty ? loginpt.getPT : (state.getCompanyName.isNotEmpty ? state.getCompanyName : _companyName);
 
     return AnimatedContainer(
       duration: _animDuration,
@@ -466,8 +478,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: _catalog
                               .where(
-                                (cat) => _policy(state)
-                                    .shouldShowCategoryInSidebar(cat.categoryKey),
+                                (cat) => _policy(state).shouldShowCategoryInSidebar(cat.categoryKey),
                               )
                               .map(
                                 (cat) => _buildCategory(
@@ -515,9 +526,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
           _showCompanySwitcherDialog(context, state, effectiveCompany);
         },
         child: Tooltip(
-          message: _expanded
-              ? ''
-              : '$effectiveCompany\n$fullName\n(Klik untuk ganti perusahaan)',
+          message: _expanded ? '' : '$effectiveCompany\n$fullName\n(Klik untuk ganti perusahaan)',
           child: AnimatedContainer(
             duration: _animDuration,
             height: 64,
@@ -725,9 +734,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
                                                 style: TextStyle(
                                                   fontSize: 13.5,
                                                   fontWeight: FontWeight.w700,
-                                                  color: isAuthorized
-                                                      ? AppColors.textPrimary
-                                                      : Colors.black.withValues(alpha: 0.4),
+                                                  color: isAuthorized ? AppColors.textPrimary : Colors.black.withValues(alpha: 0.4),
                                                 ),
                                               ),
                                               if (isCurrent) ...[
@@ -758,9 +765,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               fontSize: 11,
-                                              color: isAuthorized
-                                                  ? AppColors.textPrimary
-                                                  : AppColors.textPrimary.withValues(alpha: 0.5),
+                                              color: isAuthorized ? AppColors.textPrimary : AppColors.textPrimary.withValues(alpha: 0.5),
                                             ),
                                           ),
                                         ],
@@ -843,14 +848,11 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
     required String activeItem,
   }) {
     final isCatAccessible = _isCategoryAccessible(cat, state);
-    final isCatActive = activeMenu == cat.menuValue ||
-        (activeMenu == '' && cat.menuValue == 'dashboard');
+    final isCatActive = activeMenu == cat.menuValue || (activeMenu == '' && cat.menuValue == 'dashboard');
     final isOpen = _openCategories.contains(cat.categoryKey);
 
     // Accessible items within this category
-    final visibleItems = cat.items
-        .where((item) => _isItemAccessible(cat, item, state))
-        .toList();
+    final visibleItems = cat.items.where((item) => _isItemAccessible(cat, item, state)).toList();
 
     if (!isCatAccessible) {
       // Render a locked / greyed category header only
@@ -898,8 +900,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
         if (_expanded)
           AnimatedCrossFade(
             duration: const Duration(milliseconds: 180),
-            crossFadeState:
-                isOpen ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+            crossFadeState: isOpen ? CrossFadeState.showFirst : CrossFadeState.showSecond,
             firstChild: Column(
               children: visibleItems.map((item) {
                 return _buildSidebarItem(
@@ -931,87 +932,79 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
             : Colors.white.withValues(alpha: 0.85);
 
     return Tooltip(
-      message: _expanded ? '' : cat.label,
-      preferBelow: false,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTapMain,
-          child: AnimatedContainer(
-            duration: _animDuration,
-            height: 44,
-            padding: EdgeInsets.only(
-              left: _expanded ? 12 : 0,
-              right: _expanded ? 4 : 0,
-            ),
-            decoration: BoxDecoration(
-              color: isCatActive && isAccessible
-                  ? AppColors.sidebarActiveItem
-                  : Colors.transparent,
-              border: isCatActive && isAccessible
-                  ? const Border(
-                      left: BorderSide(
-                        color: Colors.white,
-                        width: 3,
+        message: _expanded ? '' : cat.label,
+        preferBelow: false,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTapMain,
+            child: AnimatedContainer(
+              duration: _animDuration,
+              height: 44,
+              padding: EdgeInsets.only(
+                left: _expanded ? 12 : 0,
+                right: _expanded ? 4 : 0,
+              ),
+              decoration: BoxDecoration(
+                color: isCatActive && isAccessible ? AppColors.sidebarActiveItem : Colors.transparent,
+                border: isCatActive && isAccessible
+                    ? const Border(
+                        left: BorderSide(
+                          color: Colors.white,
+                          width: 3,
+                        ),
+                      )
+                    : const Border(
+                        left: BorderSide(color: Colors.transparent, width: 3),
                       ),
-                    )
-                  : const Border(
-                      left: BorderSide(color: Colors.transparent, width: 3),
-                    ),
-            ),
-            child: Row(
-              children: [
-                if (!_expanded)
-                  Expanded(
-                    child: Icon(
-                      isAccessible ? cat.icon : Icons.lock_outline_rounded,
-                      size: 20,
-                      color: color,
-                    ),
-                  )
-                else ...[
-                  Icon(
-                    isAccessible ? cat.icon : Icons.lock_outline_rounded,
-                    size: 18,
-                    color: color,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      cat.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        
-                        fontSize: 12,
-                        fontWeight: isCatActive
-                            ? FontWeight.w700
-                            : FontWeight.w600,
+              ),
+              child: Row(
+                children: [
+                  if (!_expanded)
+                    Expanded(
+                      child: Icon(
+                        isAccessible ? cat.icon : Icons.lock_outline_rounded,
+                        size: 20,
                         color: color,
                       ),
+                    )
+                  else ...[
+                    Icon(
+                      isAccessible ? cat.icon : Icons.lock_outline_rounded,
+                      size: 18,
+                      color: color,
                     ),
-                  ),
-                  if (isAccessible)
-                    IconButton(
-                      icon: Icon(
-                        isOpen
-                            ? Icons.expand_less_rounded
-                            : Icons.expand_more_rounded,
-                        size: 18,
-                        color: Colors.white.withValues(alpha: 0.65),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        cat.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: isCatActive ? FontWeight.w700 : FontWeight.w600,
+                          color: color,
+                        ),
                       ),
-                      onPressed: onTapArrow,
-                      splashRadius: 20,
-                      padding: const EdgeInsets.all(4.0),
-                      constraints: const BoxConstraints(),
                     ),
+                    if (isAccessible)
+                      IconButton(
+                        icon: Icon(
+                          isOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                          size: 18,
+                          color: Colors.white.withValues(alpha: 0.65),
+                        ),
+                        onPressed: onTapArrow,
+                        splashRadius: 20,
+                        padding: const EdgeInsets.all(4.0),
+                        constraints: const BoxConstraints(),
+                      ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
-      )
-    );
+        ));
   }
 
   // ── Sidebar item row ───────────────────────────────────────────────────────
@@ -1090,10 +1083,8 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        
                         fontSize: 11.5,
-                        fontWeight:
-                            isActive ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
                         color: isActive
                             ? Colors.white
                             : hovered
@@ -1123,14 +1114,12 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
         ),
         color: AppColors.sidebarBackgroundDark,
         child: Row(
-          mainAxisAlignment:
-              _expanded ? MainAxisAlignment.end : MainAxisAlignment.center,
+          mainAxisAlignment: _expanded ? MainAxisAlignment.end : MainAxisAlignment.center,
           children: [
             if (_expanded)
               const Text(
                 'Collapse',
                 style: TextStyle(
-                  
                   fontSize: 11,
                   color: Colors.white70,
                 ),
@@ -1164,13 +1153,11 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
         ),
         title: const Row(
           children: [
-            Icon(Icons.lock_outline_rounded,
-                color: AppColors.accentCoral, size: 20),
+            Icon(Icons.lock_outline_rounded, color: AppColors.accentCoral, size: 20),
             SizedBox(width: 8),
             Text(
               'Akses Terbatas',
               style: TextStyle(
-                
                 fontWeight: FontWeight.bold,
                 fontSize: 15,
                 color: AppColors.textPrimary,
@@ -1181,7 +1168,6 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar>
         content: const Text(
           'Anda tidak memiliki hak akses untuk membuka menu ini.',
           style: TextStyle(
-            
             fontSize: 13,
             color: AppColors.textSecondary,
           ),
