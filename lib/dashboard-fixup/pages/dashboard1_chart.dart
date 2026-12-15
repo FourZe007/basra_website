@@ -199,7 +199,9 @@ class _Dashboard1ChartState extends State<Dashboard1Chart> {
                             PieChartSectionData(
                               color: Colors.indigo[500],
                               value: pctS,
-                              title: pctS >= 5 ? '${pctS.toStringAsFixed(1)}%' : '',
+                              title: pctS >= 5
+                                  ? '${pctS.toStringAsFixed(1)}%'
+                                  : '',
                               radius: sectionRadius,
                               titleStyle: TextStyle(
                                 fontSize: titleFontSize,
@@ -213,7 +215,9 @@ class _Dashboard1ChartState extends State<Dashboard1Chart> {
                             PieChartSectionData(
                               color: Colors.indigo[300],
                               value: pctPS,
-                              title: pctPS >= 5 ? '${pctPS.toStringAsFixed(1)}%' : '',
+                              title: pctPS >= 5
+                                  ? '${pctPS.toStringAsFixed(1)}%'
+                                  : '',
                               radius: sectionRadius,
                               titleStyle: TextStyle(
                                 fontSize: titleFontSize,
@@ -227,7 +231,9 @@ class _Dashboard1ChartState extends State<Dashboard1Chart> {
                             PieChartSectionData(
                               color: Colors.indigo[100],
                               value: pctP,
-                              title: pctP >= 5 ? '${pctP.toStringAsFixed(1)}%' : '',
+                              title: pctP >= 5
+                                  ? '${pctP.toStringAsFixed(1)}%'
+                                  : '',
                               radius: sectionRadius,
                               titleStyle: TextStyle(
                                 fontSize: titleFontSize,
@@ -282,9 +288,8 @@ class _Dashboard1ChartState extends State<Dashboard1Chart> {
   }
 
   Widget _buildRatioMemberCard(Dashboard1 data) {
-    final pctMember = data.unitEntryTm == 0
-        ? 0.0
-        : (data.memberTm * 100 / data.unitEntryTm);
+    final pctMember =
+        data.unitEntryTm == 0 ? 0.0 : (data.memberTm * 100 / data.unitEntryTm);
 
     return Container(
       width: double.infinity,

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/models/AuthModel/user_access.dart';
+import 'package:stsj/dashboard-fixup/utilities/fpm_dashboard.dart';
 import 'package:stsj/router/router_const.dart';
 
 ModelUserAccess _access(String category, String menuNumber, {int allowView = 1}) {
@@ -30,7 +31,7 @@ void main() {
 
       expect(
         policy.canViewDashboardItem(
-          routeName: RoutesConstant.fpmDashboard,
+          routeName: RoutesConstant.fpm1stDashboard,
           accessCode: MenuAccessPolicy.sampFpmAccessCode,
         ),
         isTrue,
@@ -89,7 +90,7 @@ void main() {
         (RoutesConstant.deliveryMonthly, '007'),
         (RoutesConstant.picking, '004'),
         (RoutesConstant.packing, '005'),
-        (RoutesConstant.fpmDashboard, MenuAccessPolicy.sampFpmAccessCode),
+        (RoutesConstant.fpm1stDashboard, MenuAccessPolicy.sampFpmAccessCode),
         (RoutesConstant.fpmImportExcel, MenuAccessPolicy.sampFpmAccessCode),
         (RoutesConstant.bookingService, MenuAccessPolicy.sampFpmAccessCode),
         (RoutesConstant.dashboardSparepartsamp, MenuAccessPolicy.sparepartSampAccessCode),
@@ -207,7 +208,7 @@ void main() {
       );
       expect(
         policy.canViewDashboardItem(
-          routeName: RoutesConstant.fpmDashboard,
+          routeName: RoutesConstant.fpm1stDashboard,
           accessCode: MenuAccessPolicy.sampFpmAccessCode,
         ),
         isFalse,
@@ -315,6 +316,73 @@ void main() {
         ]),
         equals('report'),
       );
+    });
+  });
+
+  group('MenuAccessPolicy - FPM dashboards', () {
+    List<String> visibleFpm({
+      required List<String> subHeaderList,
+      List<String> companyAuthorization = const ['SAMP'],
+    }) {
+      final policy = MenuAccessPolicy(
+        entryLevelId: '15',
+        companyCode: companyAuthorization.first,
+        headerList: const ['DASHBOARD'],
+        subHeaderList: subHeaderList,
+        companyAuthorization: companyAuthorization,
+      );
+
+      return fpmDashboards
+          .where(
+            (d) => policy.canViewDashboardItem(
+              routeName: d.routeName,
+              accessCode: MenuAccessPolicy.sampFpmAccessCode,
+            ),
+          )
+          .map((d) => d.label)
+          .toList();
+    }
+
+    test('All five are standalone menus with full privileges', () {
+      expect(visibleFpm(subHeaderList: const ['050', '051', '052']), [
+        'FPM Dashboard',
+        'FPM Member Report',
+        'Daily Bengkel',
+        'Daily Mekanik',
+        'Monthly Bengkel',
+      ]);
+    });
+
+    test('Excel reports stay hidden without their own privilege', () {
+      expect(visibleFpm(subHeaderList: const []), [
+        'FPM Dashboard',
+        'FPM Member Report',
+      ]);
+      expect(visibleFpm(subHeaderList: const ['051']), [
+        'FPM Dashboard',
+        'FPM Member Report',
+        'Daily Mekanik',
+      ]);
+    });
+
+    test('No FPM dashboard without SAMP access', () {
+      expect(
+        visibleFpm(
+          subHeaderList: const ['050', '051', '052'],
+          companyAuthorization: const ['RSSM'],
+        ),
+        isEmpty,
+      );
+    });
+
+    test('Daily and monthly reports export Excel, the rest display data', () {
+      expect(fpmDashboards.map((d) => d.isExport), [
+        false,
+        false,
+        true,
+        true,
+        true,
+      ]);
     });
   });
 }

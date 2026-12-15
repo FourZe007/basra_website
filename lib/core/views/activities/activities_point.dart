@@ -667,8 +667,6 @@ class _ActivitiesPointState extends State<ActivitiesPoint> {
         child: CustomAppBar(
           goBack: RoutesConstant.menu,
           imageSize: 35,
-          profileRadius: 15,
-          returnButtonSize: 20,
         ),
       ),
       body: Container(

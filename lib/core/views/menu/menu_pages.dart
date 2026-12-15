@@ -42,7 +42,6 @@ class _MenuPagesState extends State<MenuPages> with AutomaticKeepAliveClientMixi
     final state = Provider.of<MenuState>(context, listen: false);
     state.loadHeader();
     state.loadSubHeader();
-    state.readDashboardList();
     state.readCompanyAuthorization();
     _checkLevel50(state);
   }

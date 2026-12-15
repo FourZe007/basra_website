@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:stsj/core/cleanArc/dashboard_service/helpers/format.dart';
-import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/dashboard-fixup/models/dashboard1_model.dart';
 import 'package:stsj/dashboard-fixup/models/detail_dashboard1_model.dart';
 import 'package:stsj/dashboard-fixup/pages/dashboard1_chart.dart';
 import 'package:stsj/dashboard-fixup/pages/dashboard1_table.dart';
 import 'package:stsj/dashboard-fixup/services/api.dart';
 import 'package:stsj/dashboard-fixup/utilities/basepage.dart';
+import 'package:stsj/dashboard-fixup/widgets/period_filter.dart';
 import 'package:stsj/global/widget/app_bar.dart';
 import 'package:stsj/router/router_const.dart';
 
@@ -25,13 +23,19 @@ class Dashboard1Page extends StatefulWidget {
 class _Dashboard1PageState extends State<Dashboard1Page> with BasePage, AutomaticKeepAliveClientMixin<Dashboard1Page> {
   late List<Dashboard1> listDashboard1;
   late List<DetailDashboard1> sortDetailOmset;
-  late String tgl, bln, thn;
-  late bool dashboardView;
+  /// The selected month, as its first day.
+  late DateTime period;
+  bool dashboardView = true;
+
+  String get bln => period.month.toString().padLeft(2, '0');
+  String get thn => '${period.year}';
 
   @override
   void initState() {
-    setAwal(Provider.of<MenuState>(context, listen: false));
     super.initState();
+    final now = DateTime.now();
+    period = DateTime(now.year, now.month);
+    loadData();
   }
 
   @override
@@ -39,22 +43,22 @@ class _Dashboard1PageState extends State<Dashboard1Page> with BasePage, Automati
     super.dispose();
   }
 
-  Future setAwal(MenuState state) async {
-    setState(() => loading = true);
+  Future<void> loadData() async {
+    setState(() {
+      loading = true;
+      error = false;
+      listDashboard1 = [];
+      sortDetailOmset = [];
+    });
 
-    listDashboard1 = [];
-    sortDetailOmset = [];
-    reset(state);
     await getListApi();
 
-    setState(() => loading = false);
+    if (mounted) setState(() => loading = false);
   }
 
-  void reset(MenuState state) {
-    dashboardView = true;
-    thn = state.getFpmDateFilter.substring(0, 4);
-    bln = state.getFpmDateFilter.substring(5, 7);
-    tgl = state.getFpmDateFilter.substring(8, 10);
+  void changePeriod(DateTime value) {
+    period = value;
+    loadData();
   }
 
   Future getListApi() async {
@@ -65,6 +69,7 @@ class _Dashboard1PageState extends State<Dashboard1Page> with BasePage, Automati
         bln,
         thn,
       ));
+      if (listDashboard1.isEmpty) throw 'DATA NOT FOUND';
 
       //*SORT OMSET
       sortDetailOmset.addAll(listDashboard1[0].detail);
@@ -78,8 +83,6 @@ class _Dashboard1PageState extends State<Dashboard1Page> with BasePage, Automati
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final state = Provider.of<MenuState>(context);
-
     return Scaffold(
       backgroundColor: Colors.blue[50]!.withAlpha(200),
       appBar: PreferredSize(
@@ -88,62 +91,77 @@ class _Dashboard1PageState extends State<Dashboard1Page> with BasePage, Automati
           goBack: RoutesConstant.menu,
         ),
       ),
-      body: startUpPage(
-        onRefresh: () => setAwal(state),
-        child: Stack(
-          children: [
-            dashboardView ? Dashboard1Chart(listDashboard1, sortDetailOmset, bln) : Dashboard1Table(listDashboard1, bln),
-            //*FOOTER
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Container(
-                color: Colors.white.withOpacity(0.7),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [Text('\u00a9 ', style: TextStyle(fontSize: 10)), Text(' 2025 IT Basra Corporation', style: TextStyle(fontSize: 10))],
-                ),
-              ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: startUpPage(
+              onRefresh: loadData,
+              child: dashboardView ? Dashboard1Chart(listDashboard1, sortDetailOmset, bln) : Dashboard1Table(listDashboard1, bln),
             ),
-            //*TANGGAL
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: Container(
-                color: Colors.white.withOpacity(0.7),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                        Format.tanggalFormat(
-                          DateTime.now().toString().substring(0, 10),
-                        ),
-                        style: const TextStyle(fontSize: 10)),
-                    const SizedBox(width: 10),
-                    TextButton(
-                      onPressed: () {
-                        setState(() => dashboardView = !dashboardView);
-                      },
-                      style: const ButtonStyle(
-                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                        overlayColor: WidgetStatePropertyAll(Colors.transparent),
-                        minimumSize: WidgetStatePropertyAll(Size(50, 20)),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                //*PERIOD FILTER
+                Container(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      PeriodFilterButton(
+                        period: period,
+                        onChanged: loading ? null : changePeriod,
                       ),
-                      child: Text(
-                        dashboardView ? '🔁Switch Table' : '🔁Switch Dashboard',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          decoration: TextDecoration.underline,
+                      if (!loading && !error) ...[
+                        const SizedBox(width: 10),
+                        TextButton(
+                          onPressed: () {
+                            setState(() => dashboardView = !dashboardView);
+                          },
+                          style: const ButtonStyle(
+                            padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                            overlayColor: WidgetStatePropertyAll(Colors.transparent),
+                            minimumSize: WidgetStatePropertyAll(Size(50, 20)),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            dashboardView ? '🔁Switch Table' : '🔁Switch Dashboard',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
                         ),
-                      ),
-                    )
-                  ],
+                      ],
+                    ],
+                  ),
                 ),
-              ),
-            )
-          ],
-        ),
+                //*FOOTER (shrinks instead of overlapping the filter on phones)
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomRight,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Container(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [Text('\u00a9 ', style: TextStyle(fontSize: 10)), Text(' 2025 IT Basra Corporation', style: TextStyle(fontSize: 10))],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

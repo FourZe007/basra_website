@@ -65,6 +65,24 @@ v1.0.15
 v1.0.16
 - New option for Tools menu, import alokasi BM & koreksi alokasi BM for the Marketing division 
 
+v2.0.0
+- New design! Light theme, permanent sidebar and mobile-friendly layout.
+- Sales Activity on the web is now only available to entry levels 53 and 00, plus 41 on STSJ. Other users use the BASRA mobile app.
+- Updated menu access: entry level 50 only sees Booking Service, and entry level 36 can open the Sparepart dashboards.
+- New menu! Booking Service (FiXup Moto), moved from its standalone website.
+- New menu! Approval Dashboard for customer and upper limit approvals.
+- New menu! Cetak QR.
+- New pages! Delivery Approval and Delivery Monthly, plus delivery expense details.
+- New pages! Sub Dealer Activity, Dashboard Pemetaan, Import Target and Target VS Result.
+- New dashboards! Dashboard Sales, Operational Dealer, Sales Supervisor, Google Review, Manpower Condition, Network Report, Sparepart STSJ and Sparepart SAMP.
+- Manager Activity and Points have been rebuilt.
+- FiXup Moto Dashboard is now five separate menus: FPM Dashboard, FPM Member Report, Daily Bengkel, Daily Mekanik and Monthly Bengkel. FPM Import Excel is renamed to Import Excel.
+- FPM Dashboard opens on the current month and has a month and year filter.
+- FPM Member Report now shows vouchers.
+- Daily Bengkel, Daily Mekanik and Monthly Bengkel exports now use the logged-in user.
+- Logout moved to the username and app version button, and the back button has a simpler design.
+- Delivery, Alokasi BM, Free Stock, Absent History and Browse Salesman improvements and bug fixes.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

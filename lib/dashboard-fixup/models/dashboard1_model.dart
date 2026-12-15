@@ -1,24 +1,24 @@
 import 'package:stsj/dashboard-fixup/models/detail_dashboard1_model.dart';
 
 class Dashboard1 {
-  int unitEntryLy;
-  int unitEntryLm;
-  int unitEntryTm;
-  int memberLy;
-  int memberLm;
-  int memberTm;
-  int omsetLy;
-  int omsetLm;
-  int omsetTm;
-  int lyP;
-  int lmP;
-  int tmP;
-  int lyPS;
-  int lmPS;
-  int tmPS;
-  int lyS;
-  int lmS;
-  int tmS;
+  double unitEntryLy;
+  double unitEntryLm;
+  double unitEntryTm;
+  double memberLy;
+  double memberLm;
+  double memberTm;
+  double omsetLy;
+  double omsetLm;
+  double omsetTm;
+  double lyP;
+  double lmP;
+  double tmP;
+  double lyPS;
+  double lmPS;
+  double tmPS;
+  double lyS;
+  double lmS;
+  double tmS;
   List<DetailDashboard1> detail;
 
   Dashboard1({

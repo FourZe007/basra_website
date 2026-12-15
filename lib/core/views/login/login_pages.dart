@@ -11,7 +11,6 @@ import 'package:stsj/core/controller/Login_controller.dart';
 import 'package:stsj/core/models/AuthModel/Auth_Model.dart';
 import 'package:stsj/core/models/AuthModel/DataAuth.dart';
 import 'package:stsj/core/providers/Provider.dart';
-import 'package:stsj/dashboard-fixup/utilities/utils.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/router/router_const.dart';
 import 'package:universal_html/html.dart' as html;
@@ -130,27 +129,6 @@ class _LoginPagesState extends State<LoginPages> {
           print('~:List of Sub Header:~');
           for (var value in state.getSubHeaderList) {
             print(value);
-          }
-
-          print('');
-          List<Map<String, String>> temp = [];
-          for (Map<String, String> e in dashboardList) {
-            if (state.getSubHeaderList.contains(e['acc']) &&
-                e['acc'] != '000') {
-              print('${e['acc']} added');
-              temp.add(e);
-            } else if (e['acc'] == '000') {
-              print('${e['acc']} added');
-              temp.add(e);
-            } else {
-              // do nothing
-            }
-          }
-          state.setFilteredDashboardList(temp);
-
-          print('~:Filtered FPM Dashboard Access Result:~');
-          for (var value in state.getFilteredDashboardList) {
-            print('${value['text']}');
           }
         });
       } else {
@@ -598,7 +576,7 @@ class _LoginPagesState extends State<LoginPages> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'v1.0.16',
+                            'v2.0.0',
                             style: GoogleFonts.sora(
                               fontSize: 11,
                               color: AppColors.textMuted,

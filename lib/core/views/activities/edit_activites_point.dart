@@ -734,8 +734,6 @@ class _EditActivitiesPointState extends State<EditActivitiesPoint> {
         child: CustomAppBar(
           goBack: RoutesConstant.menu,
           imageSize: 35,
-          profileRadius: 15,
-          returnButtonSize: 20,
         ),
       ),
       body: Form(

@@ -79,8 +79,6 @@ class OpenMap extends StatelessWidget {
               child: CustomAppBar(
                 goBack: RoutesConstant.managerActivities,
                 imageSize: 35,
-                profileRadius: 15,
-                returnButtonSize: 20,
               ),
             ),
             body: FlutterMap(

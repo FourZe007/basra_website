@@ -7,6 +7,7 @@ class Dashboard5 {
   String emailAddress;
   int qtyMotor;
   int pointQty;
+  int voucherQty;
   String lastVisit;
   String lastVisitDealer;
   double lastVisitAmount;
@@ -22,6 +23,7 @@ class Dashboard5 {
     required this.emailAddress,
     required this.qtyMotor,
     required this.pointQty,
+    required this.voucherQty,
     required this.lastVisit,
     required this.lastVisitDealer,
     required this.lastVisitAmount,
@@ -39,6 +41,8 @@ class Dashboard5 {
       emailAddress: json['emailAddress'],
       qtyMotor: json['qtyMotor'],
       pointQty: json['pointQty'],
+      // 0 when the API leaves it out, so the report still loads.
+      voucherQty: json['voucherQty'] ?? 0,
       lastVisit: json['lastVisit'],
       lastVisitDealer: json['lastVisitDealer'],
       lastVisitAmount: json['lastVisitAmount'],

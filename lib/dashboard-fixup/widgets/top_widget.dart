@@ -5,7 +5,7 @@ class TopWidget extends StatefulWidget {
   const TopWidget(this.index, this.bs, this.n, {super.key});
   final int index;
   final String bs;
-  final int n;
+  final double n;
 
   @override
   State<TopWidget> createState() => _TopWidgetState();

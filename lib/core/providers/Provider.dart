@@ -6,8 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:stsj/aktivitas-subdealer/helper/api_aktivitas_subdealer.dart';
-import 'package:stsj/aktivitas-subdealer/helper/model_aktivitas_subdealer.dart';
 import 'package:stsj/core/models/Activities/activities.dart';
 import 'package:stsj/core/models/Activities/point_calculation.dart';
 import 'package:stsj/core/models/Activities/activity_route.dart';
@@ -27,10 +25,8 @@ import 'package:stsj/core/models/AuthModel/DataAuth.dart';
 import 'package:stsj/core/models/AuthModel/user_access.dart';
 import 'package:stsj/core/models/Dashboard/branch_shop.dart';
 import 'package:stsj/core/models/Dashboard/delivery.dart';
-import 'package:stsj/core/models/Dashboard/delivery_approval.dart';
 import 'package:stsj/core/models/Dashboard/delivery_memo.dart';
 import 'package:stsj/core/models/Dashboard/delivery_history.dart';
-import 'package:stsj/core/models/Dashboard/delivery_monthly.dart';
 import 'package:stsj/core/models/Dashboard/driver.dart';
 import 'package:stsj/core/models/Dashboard/picking_packing.dart';
 import 'package:stsj/core/models/Report/absent_history.dart';
@@ -38,7 +34,6 @@ import 'package:stsj/core/models/Report/free_stock_modif.dart';
 import 'package:stsj/core/models/Report/free_stock_result.dart';
 import 'package:stsj/core/models/Report/mbrowse_salesman.dart';
 import 'package:stsj/core/models/SalesDashboardModel/free_stock_model.dart';
-import 'package:stsj/dashboard-fixup/utilities/utils.dart';
 import 'package:stsj/global/api.dart';
 import 'package:stsj/router/router_const.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -240,33 +235,6 @@ class MenuState with ChangeNotifier, _SafeChangeNotifier {
   // ================================================================
   // ============================ FPM ===============================
   // ================================================================
-  List<Map<String, String>> filteredDashboardList = [];
-  List<Map<String, String>> get getFilteredDashboardList =>
-      filteredDashboardList;
-
-  void setFilteredDashboardList(List<Map<String, String>> value) {
-    filteredDashboardList = value;
-    notifyListeners();
-  }
-
-  Future<void> readDashboardList() async {
-    await loadSubHeader();
-    List<Map<String, String>> temp = [];
-    for (Map<String, String> e in dashboardList) {
-      if (getSubHeaderList.contains(e['acc']) && e['acc'] != '000') {
-        print('${e['acc']} added');
-        temp.add(e);
-      } else if (e['acc'] == '000') {
-        print('${e['acc']} added');
-        temp.add(e);
-      } else {
-        // do nothing
-      }
-    }
-    setFilteredDashboardList(temp);
-    notifyListeners();
-  }
-
   String workshopName = '';
   String get getWorkshopName => workshopName;
 
@@ -1628,10 +1596,8 @@ class MenuState with ChangeNotifier, _SafeChangeNotifier {
 
     final cached = prefs.getStringList('sipBranches') ?? [];
     if (cached.isNotEmpty) {
-      sipBranchNameList = cached
-          .where((name) => name.trim().isNotEmpty)
-          .toSet()
-          .toList();
+      sipBranchNameList =
+          cached.where((name) => name.trim().isNotEmpty).toSet().toList();
     } else if (sipBranchList.isNotEmpty) {
       sipBranchNameList = sipBranchList
           .map((e) => e.branchName)
@@ -1840,7 +1806,9 @@ class MenuState with ChangeNotifier, _SafeChangeNotifier {
     }
     if (location.isNotEmpty) {
       final l = sipLocationList.where(
-        (e) => e.locationName.trim().toUpperCase() == location.trim().toUpperCase(),
+        (e) =>
+            e.locationName.trim().toUpperCase() ==
+            location.trim().toUpperCase(),
       );
       if (l.isNotEmpty) locationCode = l.first.locationId;
     }

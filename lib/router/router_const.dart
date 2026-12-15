@@ -43,7 +43,6 @@ class RoutesConstant {
   static String branchFreeStock = 'branchFreeStock';
   static String picking = 'picking';
   static String packing = 'packing';
-  static String fpmDashboard = 'fpmDashboard';
   static String fpmImportExcel = 'fpmImportExcel';
   static String bookingService = 'bookingService';
   static String fpm1stDashboard = 'fpm1stDashboard';

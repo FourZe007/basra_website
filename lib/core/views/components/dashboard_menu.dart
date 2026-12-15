@@ -7,6 +7,7 @@ import 'package:stsj/core/cleanArc/dashboard_service/pages/service_dialog_filter
 import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/dashboard-fixup/pages/fpm_dialog_filter.dart';
+import 'package:stsj/dashboard-fixup/utilities/fpm_dashboard.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/router/router_const.dart';
 
@@ -18,6 +19,7 @@ class _DashboardMenuEntry {
   final String label;
   final String route;
   final _DashboardDialogType dialogType;
+  final FpmDashboard? fpm;
 
   const _DashboardMenuEntry({
     required this.accessCode,
@@ -25,6 +27,7 @@ class _DashboardMenuEntry {
     required this.label,
     required this.route,
     this.dialogType = _DashboardDialogType.none,
+    this.fpm,
   });
 }
 
@@ -72,17 +75,21 @@ final List<_DashboardMenuEntry> _dashboardEntries = [
     label: 'Packing',
     route: RoutesConstant.packing,
   ),
-  _DashboardMenuEntry(
-    accessCode: MenuAccessPolicy.sampFpmAccessCode,
-    imagePath: 'assets/images/dashboard-2.png',
-    label: 'FPM Dashboard',
-    route: RoutesConstant.fpmDashboard,
-    dialogType: _DashboardDialogType.fpmFilter,
-  ),
+  for (final fpm in fpmDashboards)
+    _DashboardMenuEntry(
+      accessCode: MenuAccessPolicy.sampFpmAccessCode,
+      imagePath: fpm.imagePath,
+      label: fpm.label,
+      route: fpm.routeName,
+      dialogType: fpm.isExport
+          ? _DashboardDialogType.fpmFilter
+          : _DashboardDialogType.none,
+      fpm: fpm,
+    ),
   _DashboardMenuEntry(
     accessCode: MenuAccessPolicy.sampFpmAccessCode,
     imagePath: 'assets/images/upload.png',
-    label: 'FPM Import Excel',
+    label: 'Import Excel',
     route: RoutesConstant.fpmImportExcel,
   ),
   _DashboardMenuEntry(
@@ -169,10 +176,10 @@ class DashboardMenuComponent extends HookWidget {
                       route: entry.route,
                       itemWidth: itemWidth,
                       iconSize: iconSize,
-                      onTapOverride: _resolveDialogHandler(
-                        context,
-                        entry.dialogType,
-                      ),
+                      badge: (entry.fpm?.isExport ?? false)
+                          ? _buildExcelBadge()
+                          : null,
+                      onTapOverride: _resolveDialogHandler(context, entry),
                     ),
                   )
                   .toList(),
@@ -185,9 +192,9 @@ class DashboardMenuComponent extends HookWidget {
 
   VoidCallback? _resolveDialogHandler(
     BuildContext context,
-    _DashboardDialogType dialogType,
+    _DashboardMenuEntry entry,
   ) {
-    switch (dialogType) {
+    switch (entry.dialogType) {
       case _DashboardDialogType.serviceFilter:
         return () => showDialog(
               context: context,
@@ -196,11 +203,31 @@ class DashboardMenuComponent extends HookWidget {
       case _DashboardDialogType.fpmFilter:
         return () => showDialog(
               context: context,
-              builder: (BuildContext context) => FPMDialogFilter(),
+              builder: (BuildContext context) =>
+                  FPMDialogFilter(dashboard: entry.fpm!),
             );
       case _DashboardDialogType.none:
         return null;
     }
+  }
+
+  /// Marks a tile that downloads an Excel file instead of opening a page.
+  Widget _buildExcelBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        color: AppColors.accentGreen,
+        borderRadius: BorderRadius.circular(AppRadii.full),
+      ),
+      child: const Text(
+        'XLS',
+        style: TextStyle(
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+      ),
+    );
   }
 
   Widget _buildMenuItem(
@@ -210,6 +237,7 @@ class DashboardMenuComponent extends HookWidget {
     required String route,
     required double itemWidth,
     required double iconSize,
+    Widget? badge,
     VoidCallback? onTapOverride,
   }) {
     return SizedBox(
@@ -218,12 +246,22 @@ class DashboardMenuComponent extends HookWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _buildMenuIcon(
-            context,
-            imagePath: imagePath,
-            route: route,
-            iconSize: iconSize,
-            onTapOverride: onTapOverride,
+          Stack(
+            children: [
+              _buildMenuIcon(
+                context,
+                imagePath: imagePath,
+                route: route,
+                iconSize: iconSize,
+                onTapOverride: onTapOverride,
+              ),
+              if (badge != null)
+                Positioned(
+                  top: 5,
+                  right: 5,
+                  child: IgnorePointer(child: badge),
+                ),
+            ],
           ),
           const SizedBox(height: 10),
           Text(

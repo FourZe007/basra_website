@@ -1,14 +1,6 @@
 import 'package:stsj/dashboard-fixup/models/dashboard.dart';
 import 'package:stsj/dashboard-fixup/models/dashboard3_model.dart';
 
-List<Map<String, String>> dashboardList = [
-  {'id': '1', 'text': 'DASHBOARD', 'acc': '000'},
-  {'id': '2', 'text': 'DAILY BENGKEL', 'acc': '050'},
-  {'id': '3', 'text': 'DAILY MEKANIK', 'acc': '051'},
-  {'id': '4', 'text': 'MONTHLY BENGKEL', 'acc': '052'},
-  {'id': '5', 'text': 'MEMBER REPORT', 'acc': '000'},
-];
-
 List<Map<String, String>> bengkelList = [
   {'id': '3101', 'text': 'KUTISARI'},
   {'id': '3102', 'text': 'DARMO'},

@@ -3,8 +3,8 @@ import 'package:stsj/core/cleanArc/dashboard_service/helpers/format.dart';
 
 class VSVertical extends StatefulWidget {
   const VSVertical(this.n1, this.n2, this.lylm, {super.key});
-  final int n1;
-  final int n2;
+  final double n1;
+  final double n2;
   final String lylm;
 
   @override

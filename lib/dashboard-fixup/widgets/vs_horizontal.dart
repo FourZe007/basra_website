@@ -3,8 +3,8 @@ import 'package:stsj/dashboard-fixup/utilities/format.dart';
 
 class VSHorizontal extends StatefulWidget {
   const VSHorizontal(this.n1, this.n2, this.lylm, {super.key});
-  final int n1;
-  final int n2;
+  final double n1;
+  final double n2;
   final String lylm;
 
   @override
@@ -41,7 +41,8 @@ class _VSHorizontalState extends State<VSHorizontal> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    Format.rupiahFormat((widget.n1 - widget.n2).abs().toString()),
+                    Format.rupiahFormat(
+                        (widget.n1 - widget.n2).abs().toString()),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w600,

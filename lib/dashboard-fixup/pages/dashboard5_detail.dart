@@ -134,7 +134,7 @@ class _Dashboard5DetailState extends State<Dashboard5Detail> {
             builder: (context, constraints) {
               final hPad = constraints.maxWidth < 600 ? 12.0 : 20.0;
               final availWidth = constraints.maxWidth - (hPad * 2);
-              final minTableWidth = math.max(availWidth, 820.0);
+              final minTableWidth = math.max(availWidth, 900.0);
 
               return ListView(
                 controller: _scrollController,
@@ -161,7 +161,8 @@ class _Dashboard5DetailState extends State<Dashboard5Detail> {
                               4: FlexColumnWidth(1.4),
                               5: FlexColumnWidth(0.7),
                               6: FlexColumnWidth(0.7),
-                              7: FlexColumnWidth(0.8),
+                              7: FlexColumnWidth(0.7),
+                              8: FlexColumnWidth(0.8),
                             },
                             children: [
                               TableRow(
@@ -183,6 +184,7 @@ class _Dashboard5DetailState extends State<Dashboard5Detail> {
                                   headerTable('TELEPON'),
                                   headerTable('EMAIL'),
                                   headerTable('POIN'),
+                                  headerTable('VOUCHER'),
                                   headerTable('KUNJUNGAN'),
                                   headerTable('TANGGAL'),
                                 ],
@@ -205,6 +207,10 @@ class _Dashboard5DetailState extends State<Dashboard5Detail> {
                                     textTable(
                                       Format.thousandFormat(
                                           item.pointQty.toString()),
+                                    ),
+                                    textTable(
+                                      Format.thousandFormat(
+                                          item.voucherQty.toString()),
                                     ),
                                     textTable(item.totalVisit.toString()),
                                     textTable(

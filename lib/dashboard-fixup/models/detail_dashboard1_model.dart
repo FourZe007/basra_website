@@ -2,21 +2,21 @@ class DetailDashboard1 {
   String branch;
   String shop;
   String bsName;
-  int unitEntryLyBS;
-  int unitEntryLmBS;
-  int unitEntryTmBS;
-  int omsetLyBS;
-  int omsetLmBS;
-  int omsetTmBS;
-  int lyPBS;
-  int lmPBS;
-  int tmPBS;
-  int lyPSBS;
-  int lmPSBS;
-  int tmPSBS;
-  int lySBS;
-  int lmSBS;
-  int tmSBS;
+  double unitEntryLyBS;
+  double unitEntryLmBS;
+  double unitEntryTmBS;
+  double omsetLyBS;
+  double omsetLmBS;
+  double omsetTmBS;
+  double lyPBS;
+  double lmPBS;
+  double tmPBS;
+  double lyPSBS;
+  double lmPSBS;
+  double tmPSBS;
+  double lySBS;
+  double lmSBS;
+  double tmSBS;
 
   DetailDashboard1({
     required this.branch,
@@ -40,6 +40,9 @@ class DetailDashboard1 {
   });
 
   factory DetailDashboard1.fromJson(Map<String, dynamic> json) {
+    // The API sends some amounts with decimals, which an int can't take.
+    // int whole(String key) => (json[key] as num).round();
+
     return DetailDashboard1(
       branch: json['branch'],
       shop: json['shop'],

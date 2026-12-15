@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/core/models/AuthModel/Auth_Model.dart';
-import 'package:stsj/dashboard-fixup/utilities/utils.dart';
 import 'package:stsj/global/function.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/router/router_const.dart';
@@ -245,26 +244,6 @@ class HomeMenuComponent extends HookWidget {
         print('~:List of Sub Header:~');
         for (var value in state.getSubHeaderList) {
           print(value);
-        }
-
-        print('');
-        List<Map<String, String>> temp = [];
-        for (Map<String, String> e in dashboardList) {
-          if (state.getSubHeaderList.contains(e['acc']) && e['acc'] != '000') {
-            print('${e['acc']} added');
-            temp.add(e);
-          } else if (e['acc'] == '000') {
-            print('${e['acc']} added');
-            temp.add(e);
-          } else {
-            // do nothing
-          }
-        }
-        state.setFilteredDashboardList(temp);
-
-        print('~:Filtered FPM Dashboard Access Result:~');
-        for (var value in state.getFilteredDashboardList) {
-          print('${value['text']}');
         }
 
         if (context.mounted) context.goNamed(route);

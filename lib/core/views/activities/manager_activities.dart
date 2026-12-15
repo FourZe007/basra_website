@@ -585,8 +585,6 @@ class _ManagerActivitiesPageState extends State<ManagerActivitiesPage> {
         child: CustomAppBar(
           goBack: RoutesConstant.menu,
           imageSize: 35,
-          profileRadius: 15,
-          returnButtonSize: 20,
         ),
       ),
       body: Container(

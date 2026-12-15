@@ -18,6 +18,14 @@ class MenuAccessPolicy {
   static const String sparepartStsjAccessCode = 'SPAREPART_STSJ';
   static const String sparepartSampAccessCode = 'SPAREPART_SAMP';
 
+  /// FPM dashboards that need their own privilege on top of SAMP access.
+  /// The other FPM menus only need SAMP access.
+  static final Map<String, String> fpmDashboardPrivileges = {
+    RoutesConstant.fpm2ndDashboard: '050', // Daily Bengkel
+    RoutesConstant.fpm3rdDashboard: '051', // Daily Mekanik
+    RoutesConstant.fpm4thDashboard: '052', // Monthly Bengkel
+  };
+
   static const Map<String, String> _categoryToMenuValue = {
     'DASHBOARD': 'dashboard',
     'SALES ACTIVITY': 'activity',
@@ -154,7 +162,11 @@ class MenuAccessPolicy {
   }) {
     if (isBookingOnly) return routeName == RoutesConstant.bookingService;
     if (routeName == RoutesConstant.bookingService) return hasSampAccess;
-    if (accessCode == sampFpmAccessCode) return hasSampAccess;
+    if (accessCode == sampFpmAccessCode) {
+      final privilege = fpmDashboardPrivileges[routeName];
+      return hasSampAccess &&
+          (privilege == null || subHeaderList.contains(privilege));
+    }
     if (accessCode == sparepartStsjAccessCode) {
       return canViewDashboardSparepartStsj;
     }

@@ -20,16 +20,12 @@ class CustomAppBar extends StatefulWidget {
     this.goBack,
     this.isRoutes = true,
     this.imageSize = 50,
-    this.profileRadius = 20,
-    this.returnButtonSize = 25,
     this.onHamburgerTap,
   }) : super(key: key);
 
   final String? goBack;
   final bool isRoutes;
   final double imageSize;
-  final double profileRadius;
-  final double returnButtonSize;
 
   /// When provided, a hamburger icon button is shown in the leading area
   /// instead of the back arrow. Used by [MenuPages] on narrow screens to
@@ -46,134 +42,89 @@ class _CustomAppBarState extends State<CustomAppBar> {
     super.initState();
   }
 
-  Widget _buildBackButton({required VoidCallback onTap}) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.darkGrey,
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: AppColors.border, width: 1.0),
-      ),
-      child: IconButton(
-        padding: EdgeInsets.zero,
-        alignment: Alignment.center,
-        icon: Icon(
-          Icons.arrow_back_rounded,
-          size: widget.returnButtonSize,
-          color: AppColors.textPrimary,
-        ),
-        onPressed: onTap,
-        splashRadius: 20,
-        tooltip: 'Back',
-      ),
-    );
-  }
-
+  /// Username and app version pill. Tapping it opens the account menu.
   Widget _buildUserActions({required VoidCallback onLogout}) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.darkGrey,
-            borderRadius: BorderRadius.circular(AppRadii.full),
-            border: Border.all(color: AppColors.border, width: 1.0),
+    final pillRadius = BorderRadius.circular(AppRadii.full);
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: Center(
+        child: PopupMenuButton<String>(
+          tooltip: 'Account',
+          position: PopupMenuPosition.under,
+          borderRadius: pillRadius,
+          color: AppColors.softCharcoal,
+          elevation: 8,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            side: const BorderSide(color: AppColors.border),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                GlobalVar.username,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.accentYellow.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(AppRadii.full),
-                ),
-                child: const Text(
-                  'v1.0.16',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.accentYellow,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          margin: const EdgeInsets.only(right: 12),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(1.5),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.accentYellow.withValues(alpha: 0.8),
-                    width: 1.5,
-                  ),
-                ),
-                child: CircleAvatar(
-                  backgroundColor: Colors.white,
-                  backgroundImage: const AssetImage('assets/images/stsj.png'),
-                  radius: widget.profileRadius,
-                ),
-              ),
-              Positioned.fill(
-                child: PopupMenuButton<String>(
-                  icon: const SizedBox.shrink(),
-                  color: AppColors.softCharcoal,
-                  elevation: 8,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadii.md),
-                    side: const BorderSide(color: AppColors.border),
-                  ),
-                  onSelected: (value) {
-                    if (value == 'logout') {
-                      onLogout();
-                    }
-                  },
-                  itemBuilder: (BuildContext context) =>
-                      <PopupMenuEntry<String>>[
-                    PopupMenuItem<String>(
-                      value: 'logout',
-                      child: Row(
-                        children: const [
-                          Icon(Icons.logout_rounded,
-                              size: 16, color: AppColors.accentCoral),
-                          SizedBox(width: 8),
-                          Text(
-                            'Logout',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.accentCoral,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
+          onSelected: (value) {
+            if (value == 'logout') {
+              onLogout();
+            }
+          },
+          itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+            PopupMenuItem<String>(
+              value: 'logout',
+              child: Row(
+                children: const [
+                  Icon(Icons.logout_rounded,
+                      size: 16, color: AppColors.accentCoral),
+                  SizedBox(width: 8),
+                  Text(
+                    'Logout',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.accentCoral,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
+          ],
+          // Ink (not Container) so the hover/tap highlight paints over the pill.
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.darkGrey,
+              borderRadius: pillRadius,
+              border: Border.all(color: AppColors.border, width: 1.0),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  GlobalVar.username,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.accentYellow.withValues(alpha: 0.15),
+                    borderRadius: pillRadius,
+                  ),
+                  child: const Text(
+                    'v2.0.0',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.accentYellow,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 
@@ -232,8 +183,8 @@ class _CustomAppBarState extends State<CustomAppBar> {
                 ),
               )
             : canGoBack
-                ? _buildBackButton(
-                    onTap: () {
+                ? BackButton(
+                    onPressed: () {
                       if (router == RoutesConstant.absentHistory) {
                         state.resetAbsentHistory();
                       }
@@ -307,8 +258,8 @@ class _CustomAppBarState extends State<CustomAppBar> {
           bottom: BorderSide(color: AppColors.border, width: 1.0),
         ),
         toolbarHeight: 56,
-        leading: _buildBackButton(
-          onTap: () => Navigator.of(context).pop(),
+        leading: BackButton(
+          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Image.asset(
           'assets/images/stsj.png',

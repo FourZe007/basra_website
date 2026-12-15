@@ -6,7 +6,7 @@ import 'package:stsj/core/cleanArc/dashboard_service/pages/service_dialog_filter
 import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/dashboard-fixup/pages/fpm_dialog_filter.dart';
-import 'package:stsj/dashboard-fixup/utilities/utils.dart';
+import 'package:stsj/dashboard-fixup/utilities/fpm_dashboard.dart';
 import 'package:stsj/global/function.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/router/router_const.dart';
@@ -23,6 +23,7 @@ class _SidebarItem {
 
   /// When true, tapping opens a dialog rather than navigating to the route.
   final bool isDialogRoute;
+  final FpmDashboard? fpm;
 
   const _SidebarItem({
     required this.label,
@@ -30,6 +31,7 @@ class _SidebarItem {
     required this.routeName,
     required this.accessCode,
     this.isDialogRoute = false,
+    this.fpm,
   });
 }
 
@@ -54,7 +56,7 @@ class _SidebarCategory {
 // Access codes must match those in subHeaderList (loaded from SharedPreferences)
 // ─────────────────────────────────────────────────────────────────────────────
 
-const List<_SidebarCategory> _catalog = [
+final List<_SidebarCategory> _catalog = [
   _SidebarCategory(
     label: 'Dashboard',
     icon: Icons.dashboard_outlined,
@@ -69,14 +71,16 @@ const List<_SidebarCategory> _catalog = [
       _SidebarItem(label: 'Delivery Monthly', icon: Icons.calendar_month_outlined, routeName: 'deliveryMonthly', accessCode: '007'),
       _SidebarItem(label: 'Picking', icon: Icons.fact_check_outlined, routeName: 'picking', accessCode: '004'),
       _SidebarItem(label: 'Packing', icon: Icons.inventory_2_outlined, routeName: 'packing', accessCode: '005'),
+      for (final fpm in fpmDashboards)
+        _SidebarItem(
+            label: fpm.label,
+            icon: fpm.icon,
+            routeName: fpm.routeName,
+            accessCode: MenuAccessPolicy.sampFpmAccessCode,
+            isDialogRoute: fpm.isExport,
+            fpm: fpm),
       _SidebarItem(
-          label: 'FPM Dashboard',
-          icon: Icons.analytics_outlined,
-          routeName: 'fpmDashboard',
-          accessCode: MenuAccessPolicy.sampFpmAccessCode,
-          isDialogRoute: true),
-      _SidebarItem(
-          label: 'FPM Import Excel', icon: Icons.upload_file_outlined, routeName: 'fpmImportExcel', accessCode: MenuAccessPolicy.sampFpmAccessCode),
+          label: 'Import Excel', icon: Icons.upload_file_outlined, routeName: 'fpmImportExcel', accessCode: MenuAccessPolicy.sampFpmAccessCode),
       _SidebarItem(
           label: 'Booking Service', icon: Icons.calendar_month_outlined, routeName: 'bookingService', accessCode: MenuAccessPolicy.sampFpmAccessCode),
       _SidebarItem(
@@ -392,16 +396,6 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar> with SingleTick
       }).toList());
 
       await prefs.setStringList('subheader', state.subHeaderList);
-
-      List<Map<String, String>> temp = [];
-      for (Map<String, String> e in dashboardList) {
-        if (state.getSubHeaderList.contains(e['acc']) && e['acc'] != '000') {
-          temp.add(e);
-        } else if (e['acc'] == '000') {
-          temp.add(e);
-        }
-      }
-      state.setFilteredDashboardList(temp);
 
       // Pre-open the new active category
       final activeMenu = state.getStaticMenuNotifier.value;
@@ -1028,10 +1022,10 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar> with SingleTick
             onTap: () {
               if (item.isDialogRoute) {
                 // Open a dialog instead of navigating
-                if (item.routeName == 'fpmDashboard') {
+                if (item.fpm != null) {
                   showDialog(
                     context: context,
-                    builder: (ctx) => const FPMDialogFilter(),
+                    builder: (ctx) => FPMDialogFilter(dashboard: item.fpm!),
                   );
                 } else if (item.routeName == 'dashboardService') {
                   showDialog(
