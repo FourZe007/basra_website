@@ -50,6 +50,9 @@ class RoutesConstant {
   static String fpm3rdDashboard = 'fpm3rdDashboard';
   static String fpm4thDashboard = 'fpm4thDashboard';
   static String fpm5thDashboard = 'fpm5thDashboard';
+  static String fpmReminderService = 'fpmReminderService';
+  static String fpmSurveyKepuasan = 'fpmSurveyKepuasan';
+  static String fpmRedeemedVoucher = 'fpmRedeemedVoucher';
   // new
 
   // ~:Information Section:~

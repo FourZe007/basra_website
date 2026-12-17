@@ -12,6 +12,7 @@ import 'package:stsj/booking-service/state_management/state_admin.dart';
 import 'package:stsj/booking-service/workshops.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/global/widget/app_bar.dart';
+import 'package:stsj/global/widget/fixup_app_bar_title.dart';
 import 'package:stsj/router/router_const.dart';
 
 class BookingServiceMainPage extends StatefulWidget {
@@ -82,11 +83,16 @@ class _BookingServiceMainPageState extends State<BookingServiceMainPage> {
               preferredSize: const Size.fromHeight(56),
               child: CustomAppBar(
                 goBack: RoutesConstant.menu,
+                title: const FixUpAppBarTitle(
+                  title: 'Booking Service',
+                  subtitle: 'FixUP Moto - Admin',
+                  icon: Icons.calendar_month_rounded,
+                ),
               ),
             ),
             body: Column(
               children: [
-                // ── Top Page Header & Tab Navigation Bar ─────────────────────
+                // ── Tab Navigation Bar ───────────────────────────────────────
                 Container(
                   width: double.infinity,
                   decoration: const BoxDecoration(
@@ -95,100 +101,48 @@ class _BookingServiceMainPageState extends State<BookingServiceMainPage> {
                       bottom: BorderSide(color: AppColors.border, width: 1.0),
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 14, 24, 6),
-                        child: Row(
-                          children: [
-                            ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(AppRadii.sm),
-                              child: Image.asset(
-                                'assets/images/FixUp-Logo.png',
-                                width: 36,
-                                height: 36,
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.secondaryMaroon,
-                                    borderRadius:
-                                        BorderRadius.circular(AppRadii.sm),
-                                  ),
-                                  child: const Icon(
-                                    Icons.calendar_month_rounded,
-                                    color: AppColors.primaryRed,
-                                    size: 20,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'FixUP Moto - Admin',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: TabBar(
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      dividerColor: Colors.transparent,
+                      indicatorColor: AppColors.primaryRed,
+                      indicatorWeight: 3.0,
+                      labelColor: AppColors.primaryRed,
+                      unselectedLabelColor: AppColors.textSecondary,
+                      labelStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: TabBar(
-                          isScrollable: true,
-                          tabAlignment: TabAlignment.start,
-                          dividerColor: Colors.transparent,
-                          indicatorColor: AppColors.primaryRed,
-                          indicatorWeight: 3.0,
-                          labelColor: AppColors.primaryRed,
-                          unselectedLabelColor: AppColors.textSecondary,
-                          labelStyle: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          unselectedLabelStyle: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          tabs: [
-                            _buildTab(
-                              Icons.assignment_turned_in_outlined,
-                              'Daftar Booking',
-                            ),
-                            _buildTab(
-                              Icons.storefront_outlined,
-                              'Daftar Bengkel & Booking',
-                            ),
-                            _buildTab(
-                              Icons.person_add_alt_1_outlined,
-                              'Buat Akun Member',
-                            ),
-                            _buildTab(
-                              Icons.manage_search_rounded,
-                              'Cari Akun Member',
-                            ),
-                            _buildTab(
-                              Icons.chat_outlined,
-                              'Status WhatsApp',
-                            ),
+                      unselectedLabelStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      tabs: [
+                        _buildTab(
+                          Icons.assignment_turned_in_outlined,
+                          'Daftar Booking',
+                        ),
+                        _buildTab(
+                          Icons.storefront_outlined,
+                          'Daftar Bengkel & Booking',
+                        ),
+                        _buildTab(
+                          Icons.person_add_alt_1_outlined,
+                          'Buat Akun Member',
+                        ),
+                        _buildTab(
+                          Icons.manage_search_rounded,
+                          'Cari Akun Member',
+                        ),
+                        _buildTab(
+                          Icons.chat_outlined,
+                          'Status WhatsApp',
+                        ),
 
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
 

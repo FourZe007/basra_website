@@ -31,6 +31,17 @@ class _DashboardMenuEntry {
   });
 }
 
+_DashboardMenuEntry _fpmEntry(FpmDashboard fpm) => _DashboardMenuEntry(
+      accessCode: MenuAccessPolicy.sampFpmAccessCode,
+      imagePath: fpm.imagePath,
+      label: fpm.label,
+      route: fpm.routeName,
+      dialogType: fpm.isExport
+          ? _DashboardDialogType.fpmFilter
+          : _DashboardDialogType.none,
+      fpm: fpm,
+    );
+
 final List<_DashboardMenuEntry> _dashboardEntries = [
   _DashboardMenuEntry(
     accessCode: '000',
@@ -75,29 +86,20 @@ final List<_DashboardMenuEntry> _dashboardEntries = [
     label: 'Packing',
     route: RoutesConstant.packing,
   ),
-  for (final fpm in fpmDashboards)
-    _DashboardMenuEntry(
-      accessCode: MenuAccessPolicy.sampFpmAccessCode,
-      imagePath: fpm.imagePath,
-      label: fpm.label,
-      route: fpm.routeName,
-      dialogType: fpm.isExport
-          ? _DashboardDialogType.fpmFilter
-          : _DashboardDialogType.none,
-      fpm: fpm,
-    ),
-  _DashboardMenuEntry(
-    accessCode: MenuAccessPolicy.sampFpmAccessCode,
-    imagePath: 'assets/images/upload.png',
-    label: 'Import Excel',
-    route: RoutesConstant.fpmImportExcel,
-  ),
+  for (final fpm in fpmLeadingDashboards) _fpmEntry(fpm),
   _DashboardMenuEntry(
     accessCode: MenuAccessPolicy.sampFpmAccessCode,
     imagePath: 'assets/images/service.png',
     label: 'Booking Service',
     route: RoutesConstant.bookingService,
   ),
+  _DashboardMenuEntry(
+    accessCode: MenuAccessPolicy.sampFpmAccessCode,
+    imagePath: 'assets/images/upload.png',
+    label: 'Import Excel',
+    route: RoutesConstant.fpmImportExcel,
+  ),
+  for (final fpm in fpmTrailingDashboards) _fpmEntry(fpm),
   _DashboardMenuEntry(
     accessCode: MenuAccessPolicy.sparepartStsjAccessCode,
     imagePath: 'assets/images/dashboard-2.png',

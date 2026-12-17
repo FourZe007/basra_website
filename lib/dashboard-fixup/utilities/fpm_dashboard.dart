@@ -32,7 +32,14 @@ class FpmDashboard {
   bool get isExport => reportName != null;
 }
 
+/// Every FPM dashboard, in menu order.
 final List<FpmDashboard> fpmDashboards = [
+  ...fpmLeadingDashboards,
+  ...fpmTrailingDashboards,
+];
+
+/// Listed before the Booking Service and Import Excel menus.
+final List<FpmDashboard> fpmLeadingDashboards = [
   FpmDashboard(
     routeName: RoutesConstant.fpm1stDashboard,
     label: 'FPM Dashboard',
@@ -44,6 +51,28 @@ final List<FpmDashboard> fpmDashboards = [
     label: 'FPM Member Report',
     imagePath: 'assets/images/salesman.png',
     icon: Icons.card_membership_outlined,
+  ),
+];
+
+/// Listed after the Booking Service and Import Excel menus.
+final List<FpmDashboard> fpmTrailingDashboards = [
+  FpmDashboard(
+    routeName: RoutesConstant.fpmReminderService,
+    label: 'Reminder Service',
+    imagePath: 'assets/images/weekly.png',
+    icon: Icons.notifications_active_outlined,
+  ),
+  FpmDashboard(
+    routeName: RoutesConstant.fpmSurveyKepuasan,
+    label: 'Survey Kepuasan',
+    imagePath: 'assets/images/accept.png',
+    icon: Icons.sentiment_satisfied_alt_outlined,
+  ),
+  FpmDashboard(
+    routeName: RoutesConstant.fpmRedeemedVoucher,
+    label: 'Redeemed Voucher',
+    imagePath: 'assets/images/coin.png',
+    icon: Icons.confirmation_number_outlined,
   ),
   FpmDashboard(
     routeName: RoutesConstant.fpm2ndDashboard,

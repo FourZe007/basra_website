@@ -8,6 +8,7 @@ import 'package:stsj/dashboard-fixup/services/api.dart';
 import 'package:stsj/dashboard-fixup/utilities/basepage.dart';
 import 'package:stsj/dashboard-fixup/widgets/period_filter.dart';
 import 'package:stsj/global/widget/app_bar.dart';
+import 'package:stsj/global/widget/fixup_app_bar_title.dart';
 import 'package:stsj/router/router_const.dart';
 
 //HASIL DATA BEDA ANTARA BULAN "03" vs "3"
@@ -89,6 +90,10 @@ class _Dashboard1PageState extends State<Dashboard1Page> with BasePage, Automati
         preferredSize: Size.fromHeight(56),
         child: CustomAppBar(
           goBack: RoutesConstant.menu,
+          title: const FixUpAppBarTitle(
+            title: 'FPM Dashboard',
+            icon: Icons.analytics_outlined,
+          ),
         ),
       ),
       body: Stack(

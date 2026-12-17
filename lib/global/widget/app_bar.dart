@@ -21,11 +21,18 @@ class CustomAppBar extends StatefulWidget {
     this.isRoutes = true,
     this.imageSize = 50,
     this.onHamburgerTap,
+    this.title,
   }) : super(key: key);
 
   final String? goBack;
   final bool isRoutes;
   final double imageSize;
+
+  /// Replaces the Basra logo. A page that shows its own logo and name here
+  /// (for example the FixUp Moto pages) does not need the Basra logo as well.
+  /// It is aligned to the start, next to the back button, instead of centered.
+  /// Without it every page keeps the centered Basra logo.
+  final Widget? title;
 
   /// When provided, a hamburger icon button is shown in the leading area
   /// instead of the back arrow. Used by [MenuPages] on narrow screens to
@@ -40,6 +47,13 @@ class _CustomAppBarState extends State<CustomAppBar> {
   @override
   void initState() {
     super.initState();
+  }
+
+  Widget _buildBasraLogo() {
+    return Image.asset(
+      'assets/images/stsj.png',
+      width: widget.imageSize,
+    );
   }
 
   /// Username and app version pill. Tapping it opens the account menu.
@@ -112,7 +126,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                     borderRadius: pillRadius,
                   ),
                   child: const Text(
-                    'v2.0.0',
+                    'v2.1.0',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -150,7 +164,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
           widget.goBack != null;
 
       return AppBar(
-        centerTitle: true,
+        centerTitle: widget.title == null,
         backgroundColor: AppColors.softCharcoal,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -221,10 +235,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
                     },
                   )
                 : null,
-        title: Image.asset(
-          'assets/images/stsj.png',
-          width: widget.imageSize,
-        ),
+        title: widget.title ?? _buildBasraLogo(),
         actions: [
           _buildUserActions(
             onLogout: () async {
@@ -250,7 +261,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
       );
     } else {
       return AppBar(
-        centerTitle: true,
+        centerTitle: widget.title == null,
         backgroundColor: AppColors.raisinBlack,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -261,10 +272,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
         leading: BackButton(
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Image.asset(
-          'assets/images/stsj.png',
-          width: widget.imageSize,
-        ),
+        title: widget.title ?? _buildBasraLogo(),
         actions: [
           _buildUserActions(
             onLogout: () {

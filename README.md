@@ -83,6 +83,13 @@ v2.0.0
 - Logout moved to the username and app version button, and the back button has a simpler design.
 - Delivery, Alokasi BM, Free Stock, Absent History and Browse Salesman improvements and bug fixes.
 
+v2.1.0
+- New menus! Reminder Service, Survey Kepuasan and Redeemed Voucher (FiXup Moto).
+- Search by member, phone, email, unit or voucher, and narrow the list by workshop or voucher status, right after the data is loaded. Redeemed Voucher now opens on all statuses (SEMUA).
+- The FiXup Moto pages now show the FiXup logo and page title in the top bar instead of the BASRA logo.
+- Booking Service is more compact: its title moved to the top bar and the tabs sit right under it.
+- The data table now reaches the bottom of the screen.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

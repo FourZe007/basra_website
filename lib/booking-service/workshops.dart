@@ -383,133 +383,137 @@ class _WorkshopsState extends State<Workshops> {
                       borderRadius: BorderRadius.circular(AppRadii.lg),
                       border: Border.all(color: AppColors.border, width: 1.0),
                     ),
-                    child: Theme(
-                      data: Theme.of(context).copyWith(
-                        dividerColor: Colors.transparent,
-                      ),
-                      child: ExpansionTile(
-                        initiallyExpanded: true,
-                        tilePadding: EdgeInsets.symmetric(
-                          horizontal: isCompact ? 16 : 20,
-                          vertical: 6,
+                    clipBehavior: Clip.antiAlias,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Theme(
+                        data: Theme.of(context).copyWith(
+                          dividerColor: Colors.transparent,
                         ),
-                        childrenPadding: EdgeInsets.fromLTRB(
-                          isCompact ? 16 : 20,
-                          4,
-                          isCompact ? 16 : 20,
-                          20,
-                        ),
-                        leading: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppColors.secondaryMaroon,
-                            borderRadius: BorderRadius.circular(AppRadii.sm),
+                        child: ExpansionTile(
+                          initiallyExpanded: true,
+                          tilePadding: EdgeInsets.symmetric(
+                            horizontal: isCompact ? 16 : 20,
+                            vertical: 6,
                           ),
-                          child: const Icon(
-                            Icons.storefront_rounded,
-                            color: AppColors.primaryRed,
-                            size: 20,
+                          childrenPadding: EdgeInsets.fromLTRB(
+                            isCompact ? 16 : 20,
+                            4,
+                            isCompact ? 16 : 20,
+                            20,
                           ),
-                        ),
-                        title: const Text(
-                          'Daftar Bengkel',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondaryMaroon,
+                              borderRadius: BorderRadius.circular(AppRadii.sm),
+                            ),
+                            child: const Icon(
+                              Icons.storefront_rounded,
+                              color: AppColors.primaryRed,
+                              size: 20,
+                            ),
                           ),
-                        ),
-                        children: [
-                          const Divider(color: AppColors.border, height: 20),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryBackground,
-                                  borderRadius: BorderRadius.circular(AppRadii.md),
-                                  border: Border.all(color: AppColors.border, width: 1.0),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.arrow_back_ios_new_rounded,
-                                        size: 14,
+                          title: const Text(
+                            'Daftar Bengkel',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          children: [
+                            const Divider(color: AppColors.border, height: 20),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryBackground,
+                                    borderRadius: BorderRadius.circular(AppRadii.md),
+                                    border: Border.all(color: AppColors.border, width: 1.0),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.arrow_back_ios_new_rounded,
+                                          size: 14,
+                                        ),
+                                        tooltip: 'Scroll Left',
+                                        color: AppColors.textPrimary,
+                                        splashRadius: 18,
+                                        constraints: const BoxConstraints(
+                                          minWidth: 36,
+                                          minHeight: 34,
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                        onPressed: _scrollLeft,
                                       ),
-                                      tooltip: 'Scroll Left',
-                                      color: AppColors.textPrimary,
-                                      splashRadius: 18,
-                                      constraints: const BoxConstraints(
-                                        minWidth: 36,
-                                        minHeight: 34,
+                                      Container(
+                                        width: 1,
+                                        height: 18,
+                                        color: AppColors.border,
                                       ),
-                                      padding: EdgeInsets.zero,
-                                      onPressed: _scrollLeft,
-                                    ),
-                                    Container(
-                                      width: 1,
-                                      height: 18,
-                                      color: AppColors.border,
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.arrow_forward_ios_rounded,
-                                        size: 14,
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.arrow_forward_ios_rounded,
+                                          size: 14,
+                                        ),
+                                        tooltip: 'Scroll Right',
+                                        color: AppColors.textPrimary,
+                                        splashRadius: 18,
+                                        constraints: const BoxConstraints(
+                                          minWidth: 36,
+                                          minHeight: 34,
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                        onPressed: _scrollRight,
                                       ),
-                                      tooltip: 'Scroll Right',
-                                      color: AppColors.textPrimary,
-                                      splashRadius: 18,
-                                      constraints: const BoxConstraints(
-                                        minWidth: 36,
-                                        minHeight: 34,
-                                      ),
-                                      padding: EdgeInsets.zero,
-                                      onPressed: _scrollRight,
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          SizedBox(
-                            height: 385,
-                            child: RawScrollbar(
-                              controller: _workshopsScrollController,
-                              thumbVisibility: true,
-                              trackVisibility: true,
-                              thickness: 8.0,
-                              radius: const Radius.circular(4),
-                              thumbColor: AppColors.primaryRed.withValues(alpha: 0.8),
-                              trackColor: AppColors.deepBackground,
-                              trackBorderColor: AppColors.border,
-                              interactive: true,
-                              padding: const EdgeInsets.only(top: 8),
-                              child: ScrollConfiguration(
-                                behavior: ScrollConfiguration.of(context).copyWith(
-                                  dragDevices: {
-                                    PointerDeviceKind.touch,
-                                    PointerDeviceKind.mouse,
-                                    PointerDeviceKind.trackpad,
-                                  },
-                                ),
-                                child: SingleChildScrollView(
-                                  controller: _workshopsScrollController,
-                                  scrollDirection: Axis.horizontal,
-                                  physics: const BouncingScrollPhysics(),
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(bottom: 16),
-                                    child: Row(
-                                      children: data[0],
+                            SizedBox(
+                              height: 385,
+                              child: RawScrollbar(
+                                controller: _workshopsScrollController,
+                                thumbVisibility: true,
+                                trackVisibility: true,
+                                thickness: 8.0,
+                                radius: const Radius.circular(4),
+                                thumbColor: AppColors.primaryRed.withValues(alpha: 0.8),
+                                trackColor: AppColors.deepBackground,
+                                trackBorderColor: AppColors.border,
+                                interactive: true,
+                                padding: const EdgeInsets.only(top: 8),
+                                child: ScrollConfiguration(
+                                  behavior: ScrollConfiguration.of(context).copyWith(
+                                    dragDevices: {
+                                      PointerDeviceKind.touch,
+                                      PointerDeviceKind.mouse,
+                                      PointerDeviceKind.trackpad,
+                                    },
+                                  ),
+                                  child: SingleChildScrollView(
+                                    controller: _workshopsScrollController,
+                                    scrollDirection: Axis.horizontal,
+                                    physics: const BouncingScrollPhysics(),
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(bottom: 16),
+                                      child: Row(
+                                        children: data[0],
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -523,221 +527,225 @@ class _WorkshopsState extends State<Workshops> {
                       borderRadius: BorderRadius.circular(AppRadii.lg),
                       border: Border.all(color: AppColors.border, width: 1.0),
                     ),
-                    child: Theme(
-                      data: Theme.of(context).copyWith(
-                        dividerColor: Colors.transparent,
-                      ),
-                      child: ExpansionTile(
-                        initiallyExpanded: true,
-                        tilePadding: EdgeInsets.symmetric(
-                          horizontal: isCompact ? 16 : 20,
-                          vertical: 6,
+                    clipBehavior: Clip.antiAlias,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Theme(
+                        data: Theme.of(context).copyWith(
+                          dividerColor: Colors.transparent,
                         ),
-                        childrenPadding: EdgeInsets.fromLTRB(
-                          isCompact ? 16 : 20,
-                          4,
-                          isCompact ? 16 : 20,
-                          24,
-                        ),
-                        leading: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppColors.secondaryMaroon,
-                            borderRadius: BorderRadius.circular(AppRadii.sm),
+                        child: ExpansionTile(
+                          initiallyExpanded: true,
+                          tilePadding: EdgeInsets.symmetric(
+                            horizontal: isCompact ? 16 : 20,
+                            vertical: 6,
                           ),
-                          child: const Icon(
-                            Icons.confirmation_number_outlined,
-                            color: AppColors.primaryRed,
-                            size: 20,
+                          childrenPadding: EdgeInsets.fromLTRB(
+                            isCompact ? 16 : 20,
+                            4,
+                            isCompact ? 16 : 20,
+                            24,
                           ),
-                        ),
-                        title: const Text(
-                          'Cek Status Booking',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondaryMaroon,
+                              borderRadius: BorderRadius.circular(AppRadii.sm),
+                            ),
+                            child: const Icon(
+                              Icons.confirmation_number_outlined,
+                              color: AppColors.primaryRed,
+                              size: 20,
+                            ),
                           ),
-                        ),
-                        children: [
-                          const Divider(color: AppColors.border, height: 20),
-                          if (isCompact)
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                BranchAsset(
-                                  setCabang,
-                                  cabang,
-                                  data[1],
-                                ),
-                                const SizedBox(height: 12),
-                                TextField(
-                                  controller: bookingIDController,
-                                  decoration: const InputDecoration(
-                                    hintText: 'Masukkan Kode Booking ID',
-                                    prefixIcon: Icon(
-                                      Icons.qr_code_scanner_rounded,
-                                      size: 18,
-                                      color: AppColors.primaryRed,
-                                    ),
-                                  ),
-                                  onChanged: setBookingID,
-                                ),
-                                const SizedBox(height: 12),
-                                SizedBox(
-                                  height: 44,
-                                  child: ElevatedButton.icon(
-                                    onPressed: () =>
-                                        browseBooking(workshopState),
-                                    icon: const Icon(Icons.search_rounded,
-                                        size: 18),
-                                    label: const Text('Cek Status'),
-                                  ),
-                                ),
-                              ],
-                            )
-                          else
-                            Row(
-                              children: [
-                                Expanded(
-                                  flex: 3,
-                                  child: BranchAsset(
+                          title: const Text(
+                            'Cek Status Booking',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          children: [
+                            const Divider(color: AppColors.border, height: 20),
+                            if (isCompact)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  BranchAsset(
                                     setCabang,
                                     cabang,
                                     data[1],
                                   ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  flex: 5,
-                                  child: SizedBox(
+                                  const SizedBox(height: 12),
+                                  TextField(
+                                    controller: bookingIDController,
+                                    decoration: const InputDecoration(
+                                      hintText: 'Masukkan Kode Booking ID',
+                                      prefixIcon: Icon(
+                                        Icons.qr_code_scanner_rounded,
+                                        size: 18,
+                                        color: AppColors.primaryRed,
+                                      ),
+                                    ),
+                                    onChanged: setBookingID,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  SizedBox(
                                     height: 44,
-                                    child: TextField(
-                                      controller: bookingIDController,
-                                      decoration: const InputDecoration(
-                                        hintText: 'Masukkan Kode Booking ID...',
-                                        prefixIcon: Icon(
-                                          Icons.qr_code_scanner_rounded,
-                                          size: 18,
-                                          color: AppColors.primaryRed,
-                                        ),
-                                        contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                          vertical: 10,
-                                        ),
-                                      ),
-                                      onChanged: setBookingID,
+                                    child: ElevatedButton.icon(
+                                      onPressed: () =>
+                                          browseBooking(workshopState),
+                                      icon: const Icon(Icons.search_rounded,
+                                          size: 18),
+                                      label: const Text('Cek Status'),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 14),
-                                SizedBox(
-                                  height: 44,
-                                  child: ElevatedButton.icon(
-                                    onPressed: () =>
-                                        browseBooking(workshopState),
-                                    icon: const Icon(Icons.search_rounded,
-                                        size: 18),
-                                    label: const Text('Cek Status'),
+                                ],
+                              )
+                            else
+                              Row(
+                                children: [
+                                  Expanded(
+                                    flex: 3,
+                                    child: BranchAsset(
+                                      setCabang,
+                                      cabang,
+                                      data[1],
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    flex: 5,
+                                    child: SizedBox(
+                                      height: 44,
+                                      child: TextField(
+                                        controller: bookingIDController,
+                                        decoration: const InputDecoration(
+                                          hintText: 'Masukkan Kode Booking ID...',
+                                          prefixIcon: Icon(
+                                            Icons.qr_code_scanner_rounded,
+                                            size: 18,
+                                            color: AppColors.primaryRed,
+                                          ),
+                                          contentPadding: EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 10,
+                                          ),
+                                        ),
+                                        onChanged: setBookingID,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  SizedBox(
+                                    height: 44,
+                                    child: ElevatedButton.icon(
+                                      onPressed: () =>
+                                          browseBooking(workshopState),
+                                      icon: const Icon(Icons.search_rounded,
+                                          size: 18),
+                                      label: const Text('Cek Status'),
+                                    ),
+                                  ),
+                                ],
+                              ),
 
-                          // Hasil Pencarian Booking
-                          if (workshopState.getBrowseBookList.isNotEmpty) ...[
-                            const SizedBox(height: 24),
-                            Center(
-                              child: ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 560),
-                                child: Container(
-                                  padding: const EdgeInsets.all(20),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primaryBackground,
-                                    borderRadius:
-                                        BorderRadius.circular(AppRadii.md),
-                                    border: Border.all(
-                                      color: AppColors.primaryRed
-                                          .withValues(alpha: 0.3),
-                                      width: 1.2,
+                            // Hasil Pencarian Booking
+                            if (workshopState.getBrowseBookList.isNotEmpty) ...[
+                              const SizedBox(height: 24),
+                              Center(
+                                child: ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 560),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(20),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryBackground,
+                                      borderRadius:
+                                          BorderRadius.circular(AppRadii.md),
+                                      border: Border.all(
+                                        color: AppColors.primaryRed
+                                            .withValues(alpha: 0.3),
+                                        width: 1.2,
+                                      ),
                                     ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Wrap(
-                                        alignment: WrapAlignment.spaceBetween,
-                                        crossAxisAlignment:
-                                            WrapCrossAlignment.center,
-                                        spacing: 12,
-                                        runSpacing: 8,
-                                        children: [
-                                          const Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.receipt_long_rounded,
-                                                size: 18,
-                                                color: AppColors.primaryRed,
-                                              ),
-                                              SizedBox(width: 8),
-                                              Text(
-                                                'Detail Tiket Booking',
-                                                style: TextStyle(
-                                                  fontSize: 14.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: AppColors.textPrimary,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Wrap(
+                                          alignment: WrapAlignment.spaceBetween,
+                                          crossAxisAlignment:
+                                              WrapCrossAlignment.center,
+                                          spacing: 12,
+                                          runSpacing: 8,
+                                          children: [
+                                            const Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.receipt_long_rounded,
+                                                  size: 18,
+                                                  color: AppColors.primaryRed,
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                          _buildStatusPill(
-                                            workshopState
-                                                .browseBookList[0].status,
-                                          ),
-                                        ],
-                                      ),
-                                      const Divider(
-                                        color: AppColors.border,
-                                        height: 24,
-                                      ),
-                                      _buildInfoRow(
-                                        'Nama Customer',
-                                        workshopState.browseBookList[0].uName,
-                                      ),
-                                      _buildInfoRow(
-                                        'No. Telepon',
-                                        '+62${workshopState.browseBookList[0].uPhoneNo}',
-                                      ),
-                                      _buildInfoRow(
-                                        'Tanggal Service',
-                                        Format.tanggalFormat(
-                                          workshopState
-                                              .browseBookList[0].bookDate,
+                                                SizedBox(width: 8),
+                                                Text(
+                                                  'Detail Tiket Booking',
+                                                  style: TextStyle(
+                                                    fontSize: 14.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppColors.textPrimary,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            _buildStatusPill(
+                                              workshopState
+                                                  .browseBookList[0].status,
+                                            ),
+                                          ],
                                         ),
-                                      ),
-                                      _buildInfoRow(
-                                        'Jam Kedatangan',
-                                        workshopState
-                                            .browseBookList[0].bookTime,
-                                      ),
-                                      _buildInfoRow(
-                                        'Tipe Motor',
-                                        workshopState.browseBookList[0].unitID,
-                                      ),
-                                      _buildInfoRow(
-                                        'Keluhan',
-                                        workshopState.browseBookList[0].notes,
-                                      ),
-                                    ],
+                                        const Divider(
+                                          color: AppColors.border,
+                                          height: 24,
+                                        ),
+                                        _buildInfoRow(
+                                          'Nama Customer',
+                                          workshopState.browseBookList[0].uName,
+                                        ),
+                                        _buildInfoRow(
+                                          'No. Telepon',
+                                          '+62${workshopState.browseBookList[0].uPhoneNo}',
+                                        ),
+                                        _buildInfoRow(
+                                          'Tanggal Service',
+                                          Format.tanggalFormat(
+                                            workshopState
+                                                .browseBookList[0].bookDate,
+                                          ),
+                                        ),
+                                        _buildInfoRow(
+                                          'Jam Kedatangan',
+                                          workshopState
+                                              .browseBookList[0].bookTime,
+                                        ),
+                                        _buildInfoRow(
+                                          'Tipe Motor',
+                                          workshopState.browseBookList[0].unitID,
+                                        ),
+                                        _buildInfoRow(
+                                          'Keluhan',
+                                          workshopState.browseBookList[0].notes,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),

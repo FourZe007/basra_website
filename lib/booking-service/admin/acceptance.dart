@@ -642,255 +642,259 @@ class _AdminAcceptanceState extends State<AdminAcceptance>
                   ),
                 ],
               ),
-              child: Theme(
-                data: Theme.of(context)
-                    .copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  initiallyExpanded: true,
-                  tilePadding: EdgeInsets.symmetric(
-                    horizontal: isCompact ? 16 : 20,
-                    vertical: 4,
-                  ),
-                  childrenPadding: EdgeInsets.fromLTRB(
-                    isCompact ? 16 : 20,
-                    4,
-                    isCompact ? 16 : 20,
-                    20,
-                  ),
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.secondaryMaroon,
-                      borderRadius: BorderRadius.circular(AppRadii.sm),
+              clipBehavior: Clip.antiAlias,
+              child: Material(
+                type: MaterialType.transparency,
+                child: Theme(
+                  data: Theme.of(context)
+                      .copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    initiallyExpanded: true,
+                    tilePadding: EdgeInsets.symmetric(
+                      horizontal: isCompact ? 16 : 20,
+                      vertical: 4,
                     ),
-                    child: const Icon(
-                      Icons.tune_rounded,
-                      size: 18,
-                      color: AppColors.primaryRed,
+                    childrenPadding: EdgeInsets.fromLTRB(
+                      isCompact ? 16 : 20,
+                      4,
+                      isCompact ? 16 : 20,
+                      20,
                     ),
-                  ),
-                  title: const Text(
-                    'Filter Pencarian Booking',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondaryMaroon,
+                        borderRadius: BorderRadius.circular(AppRadii.sm),
+                      ),
+                      child: const Icon(
+                        Icons.tune_rounded,
+                        size: 18,
+                        color: AppColors.primaryRed,
+                      ),
                     ),
-                  ),
-                  trailing: isCompact
-                      ? null
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Tombol(
-                              'RESET',
-                              resetWorkshop,
-                              isTiny: true,
-                              isOutlined: true,
-                              tinggi: 38,
-                              lebar: 90,
-                            ),
-                            const SizedBox(width: 10),
-                            Tombol(
-                              'CARI DATA',
-                              findWorkshop,
-                              isTiny: true,
-                              tinggi: 38,
-                              lebar: 110,
-                            ),
-                          ],
-                        ),
-                  children: [
-                    const Divider(color: AppColors.border, height: 20),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final bool stacked = constraints.maxWidth < 760;
-                        if (stacked) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                    title: const Text(
+                      'Filter Pencarian Booking',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    trailing: isCompact
+                        ? null
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              _buildFieldLabel(
-                                  'CABANG DEALER / BENGKEL', Icons.store_rounded),
-                              FutureBuilder<List<BranchDetail>>(
-                                future: fetchBranchDetails(),
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState ==
-                                      ConnectionState.waiting) {
-                                    return const Center(child: CircleLoading());
-                                  } else if (snapshot.hasError) {
-                                    return Text('Error: ${snapshot.error}');
-                                  } else if (snapshot.data == null ||
-                                      snapshot.data!.isEmpty) {
-                                    return const Text('Data cabang kosong');
-                                  }
-                                  return BranchAsset(
-                                    setDealerName,
-                                    dealerName,
-                                    snapshot.data!,
-                                  );
-                                },
+                              Tombol(
+                                'RESET',
+                                resetWorkshop,
+                                isTiny: true,
+                                isOutlined: true,
+                                tinggi: 38,
+                                lebar: 90,
                               ),
-                              const SizedBox(height: 14),
-                              _buildFieldLabel(
-                                  'JAM SERVICE', Icons.access_time_rounded),
-                              AdminTimeAsset(setTime, time),
-                              const SizedBox(height: 14),
-                              _buildFieldLabel(
-                                  'RENTANG TANGGAL BOOKING',
-                                  Icons.date_range_rounded),
-                              _buildDateRangeSelector(constraints.maxWidth),
-                              const SizedBox(height: 14),
-                              _buildFieldLabel(
-                                  'STATUS BOOKING', Icons.flag_outlined),
-                              StatusAsset(setStatus, status),
-                              const SizedBox(height: 16),
+                              const SizedBox(width: 10),
+                              Tombol(
+                                'CARI DATA',
+                                findWorkshop,
+                                isTiny: true,
+                                tinggi: 38,
+                                lebar: 110,
+                              ),
+                            ],
+                          ),
+                    children: [
+                      const Divider(color: AppColors.border, height: 20),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final bool stacked = constraints.maxWidth < 760;
+                          if (stacked) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _buildFieldLabel(
+                                    'CABANG DEALER / BENGKEL', Icons.store_rounded),
+                                FutureBuilder<List<BranchDetail>>(
+                                  future: fetchBranchDetails(),
+                                  builder: (context, snapshot) {
+                                    if (snapshot.connectionState ==
+                                        ConnectionState.waiting) {
+                                      return const Center(child: CircleLoading());
+                                    } else if (snapshot.hasError) {
+                                      return Text('Error: ${snapshot.error}');
+                                    } else if (snapshot.data == null ||
+                                        snapshot.data!.isEmpty) {
+                                      return const Text('Data cabang kosong');
+                                    }
+                                    return BranchAsset(
+                                      setDealerName,
+                                      dealerName,
+                                      snapshot.data!,
+                                    );
+                                  },
+                                ),
+                                const SizedBox(height: 14),
+                                _buildFieldLabel(
+                                    'JAM SERVICE', Icons.access_time_rounded),
+                                AdminTimeAsset(setTime, time),
+                                const SizedBox(height: 14),
+                                _buildFieldLabel(
+                                    'RENTANG TANGGAL BOOKING',
+                                    Icons.date_range_rounded),
+                                _buildDateRangeSelector(constraints.maxWidth),
+                                const SizedBox(height: 14),
+                                _buildFieldLabel(
+                                    'STATUS BOOKING', Icons.flag_outlined),
+                                StatusAsset(setStatus, status),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Tombol(
+                                        'RESET',
+                                        resetWorkshop,
+                                        isOutlined: true,
+                                        tinggi: 42,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Tombol(
+                                        'CARI DATA',
+                                        findWorkshop,
+                                        tinggi: 42,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          }
+
+                          return Column(
+                            children: [
                               Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(
-                                    child: Tombol(
+                                    flex: 5,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _buildFieldLabel(
+                                          'CABANG DEALER / BENGKEL',
+                                          Icons.store_rounded,
+                                        ),
+                                        FutureBuilder<List<BranchDetail>>(
+                                          future: fetchBranchDetails(),
+                                          builder: (context, snapshot) {
+                                            if (snapshot.connectionState ==
+                                                ConnectionState.waiting) {
+                                              return const SizedBox(
+                                                height: 44,
+                                                child: Center(
+                                                    child: CircleLoading()),
+                                              );
+                                            } else if (snapshot.hasError) {
+                                              return Text(
+                                                  'Error: ${snapshot.error}');
+                                            } else if (snapshot.data == null ||
+                                                snapshot.data!.isEmpty) {
+                                              return const Text(
+                                                  'Data cabang kosong');
+                                            }
+                                            return BranchAsset(
+                                              setDealerName,
+                                              dealerName,
+                                              snapshot.data!,
+                                            );
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 20),
+                                  Expanded(
+                                    flex: 5,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _buildFieldLabel(
+                                          'JAM KEDATANGAN (PUKUL)',
+                                          Icons.access_time_rounded,
+                                        ),
+                                        AdminTimeAsset(setTime, time),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    flex: 5,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _buildFieldLabel(
+                                          'PERIODE TANGGAL BOOKING',
+                                          Icons.date_range_rounded,
+                                        ),
+                                        _buildDateRangeSelector(
+                                            constraints.maxWidth / 2),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 20),
+                                  Expanded(
+                                    flex: 5,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _buildFieldLabel(
+                                          'STATUS VERIFIKASI',
+                                          Icons.verified_outlined,
+                                        ),
+                                        StatusAsset(setStatus, status),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (isCompact) ...[
+                                const SizedBox(height: 16),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    Tombol(
                                       'RESET',
                                       resetWorkshop,
                                       isOutlined: true,
-                                      tinggi: 42,
+                                      tinggi: 40,
+                                      lebar: 100,
                                     ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Tombol(
+                                    const SizedBox(width: 10),
+                                    Tombol(
                                       'CARI DATA',
                                       findWorkshop,
-                                      tinggi: 42,
+                                      tinggi: 40,
+                                      lebar: 120,
                                     ),
-                                  ),
-                                ],
-                              ),
+                                  ],
+                                ),
+                              ],
                             ],
                           );
-                        }
-
-                        return Column(
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  flex: 5,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _buildFieldLabel(
-                                        'CABANG DEALER / BENGKEL',
-                                        Icons.store_rounded,
-                                      ),
-                                      FutureBuilder<List<BranchDetail>>(
-                                        future: fetchBranchDetails(),
-                                        builder: (context, snapshot) {
-                                          if (snapshot.connectionState ==
-                                              ConnectionState.waiting) {
-                                            return const SizedBox(
-                                              height: 44,
-                                              child: Center(
-                                                  child: CircleLoading()),
-                                            );
-                                          } else if (snapshot.hasError) {
-                                            return Text(
-                                                'Error: ${snapshot.error}');
-                                          } else if (snapshot.data == null ||
-                                              snapshot.data!.isEmpty) {
-                                            return const Text(
-                                                'Data cabang kosong');
-                                          }
-                                          return BranchAsset(
-                                            setDealerName,
-                                            dealerName,
-                                            snapshot.data!,
-                                          );
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 20),
-                                Expanded(
-                                  flex: 5,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _buildFieldLabel(
-                                        'JAM KEDATANGAN (PUKUL)',
-                                        Icons.access_time_rounded,
-                                      ),
-                                      AdminTimeAsset(setTime, time),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  flex: 5,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _buildFieldLabel(
-                                        'PERIODE TANGGAL BOOKING',
-                                        Icons.date_range_rounded,
-                                      ),
-                                      _buildDateRangeSelector(
-                                          constraints.maxWidth / 2),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 20),
-                                Expanded(
-                                  flex: 5,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _buildFieldLabel(
-                                        'STATUS VERIFIKASI',
-                                        Icons.verified_outlined,
-                                      ),
-                                      StatusAsset(setStatus, status),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (isCompact) ...[
-                              const SizedBox(height: 16),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Tombol(
-                                    'RESET',
-                                    resetWorkshop,
-                                    isOutlined: true,
-                                    tinggi: 40,
-                                    lebar: 100,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Tombol(
-                                    'CARI DATA',
-                                    findWorkshop,
-                                    tinggi: 40,
-                                    lebar: 120,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ],
-                        );
-                      },
-                    ),
-                  ],
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

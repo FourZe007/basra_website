@@ -56,6 +56,14 @@ class _SidebarCategory {
 // Access codes must match those in subHeaderList (loaded from SharedPreferences)
 // ─────────────────────────────────────────────────────────────────────────────
 
+_SidebarItem _fpmItem(FpmDashboard fpm) => _SidebarItem(
+    label: fpm.label,
+    icon: fpm.icon,
+    routeName: fpm.routeName,
+    accessCode: MenuAccessPolicy.sampFpmAccessCode,
+    isDialogRoute: fpm.isExport,
+    fpm: fpm);
+
 final List<_SidebarCategory> _catalog = [
   _SidebarCategory(
     label: 'Dashboard',
@@ -71,18 +79,12 @@ final List<_SidebarCategory> _catalog = [
       _SidebarItem(label: 'Delivery Monthly', icon: Icons.calendar_month_outlined, routeName: 'deliveryMonthly', accessCode: '007'),
       _SidebarItem(label: 'Picking', icon: Icons.fact_check_outlined, routeName: 'picking', accessCode: '004'),
       _SidebarItem(label: 'Packing', icon: Icons.inventory_2_outlined, routeName: 'packing', accessCode: '005'),
-      for (final fpm in fpmDashboards)
-        _SidebarItem(
-            label: fpm.label,
-            icon: fpm.icon,
-            routeName: fpm.routeName,
-            accessCode: MenuAccessPolicy.sampFpmAccessCode,
-            isDialogRoute: fpm.isExport,
-            fpm: fpm),
-      _SidebarItem(
-          label: 'Import Excel', icon: Icons.upload_file_outlined, routeName: 'fpmImportExcel', accessCode: MenuAccessPolicy.sampFpmAccessCode),
+      for (final fpm in fpmLeadingDashboards) _fpmItem(fpm),
       _SidebarItem(
           label: 'Booking Service', icon: Icons.calendar_month_outlined, routeName: 'bookingService', accessCode: MenuAccessPolicy.sampFpmAccessCode),
+      _SidebarItem(
+          label: 'Import Excel', icon: Icons.upload_file_outlined, routeName: 'fpmImportExcel', accessCode: MenuAccessPolicy.sampFpmAccessCode),
+      for (final fpm in fpmTrailingDashboards) _fpmItem(fpm),
       _SidebarItem(
           label: 'Sparepart STSJ',
           icon: Icons.build_outlined,

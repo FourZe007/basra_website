@@ -30,7 +30,7 @@ class WInfoUser extends StatelessWidget {
             border: Border.all(color: AppColors.borderMedium, width: 0.8),
           ),
           child: const Text(
-            'v2.0.0',
+            'v2.1.0',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 9.5,

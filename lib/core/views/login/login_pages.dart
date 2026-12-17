@@ -576,7 +576,7 @@ class _LoginPagesState extends State<LoginPages> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'v2.0.0',
+                            'v2.1.0',
                             style: GoogleFonts.sora(
                               fontSize: 11,
                               color: AppColors.textMuted,

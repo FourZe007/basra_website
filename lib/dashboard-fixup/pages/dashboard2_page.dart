@@ -13,6 +13,7 @@ import 'package:stsj/dashboard-fixup/widgets/container_table.dart';
 import 'package:stsj/dashboard-fixup/widgets/header_table.dart';
 import 'package:stsj/dashboard-fixup/widgets/text_table.dart';
 import 'package:stsj/global/widget/app_bar.dart';
+import 'package:stsj/global/widget/fixup_app_bar_title.dart';
 import 'package:stsj/router/router_const.dart';
 
 class Dashboard2Page extends StatefulWidget {
@@ -90,6 +91,10 @@ class _Dashboard2PageState extends State<Dashboard2Page>
         preferredSize: const Size.fromHeight(56),
         child: CustomAppBar(
           goBack: RoutesConstant.menu,
+          title: const FixUpAppBarTitle(
+            title: 'Daily Bengkel',
+            icon: Icons.analytics_outlined,
+          ),
         ),
       ),
       body: startUpPage(

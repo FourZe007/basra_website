@@ -11,6 +11,7 @@ import 'package:stsj/dashboard-fixup/widgets/text_static.dart';
 import 'package:stsj/dashboard-fixup/widgets/textfield_custom.dart';
 import 'package:stsj/dashboard-fixup/widgets/textfield_phone.dart';
 import 'package:stsj/global/widget/app_bar.dart';
+import 'package:stsj/global/widget/fixup_app_bar_title.dart';
 import 'package:stsj/router/router_const.dart';
 
 class Dashboard5Page extends StatefulWidget {
@@ -100,6 +101,10 @@ class _Dashboard5PageState extends State<Dashboard5Page>
         preferredSize: const Size.fromHeight(56),
         child: CustomAppBar(
           goBack: RoutesConstant.menu,
+          title: const FixUpAppBarTitle(
+            title: 'FPM Member Report',
+            icon: Icons.card_membership_outlined,
+          ),
         ),
       ),
       body: startUpPage(

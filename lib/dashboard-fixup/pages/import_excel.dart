@@ -10,6 +10,7 @@ import 'package:stsj/dashboard-fixup/services/api.dart';
 import 'package:stsj/dashboard-fixup/utilities/basepage.dart';
 import 'package:stsj/dashboard-fixup/widgets/button_widget.dart';
 import 'package:stsj/global/widget/app_bar.dart';
+import 'package:stsj/global/widget/fixup_app_bar_title.dart';
 import 'package:stsj/router/router_const.dart';
 
 class ImportExcel extends StatefulWidget {
@@ -173,6 +174,10 @@ class _ImportExcelState extends State<ImportExcel>
         preferredSize: const Size.fromHeight(56),
         child: CustomAppBar(
           goBack: RoutesConstant.menu,
+          title: const FixUpAppBarTitle(
+            title: 'Import Excel',
+            icon: Icons.upload_file,
+          ),
         ),
       ),
       body: startUpPage(

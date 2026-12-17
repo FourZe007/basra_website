@@ -343,10 +343,13 @@ void main() {
           .toList();
     }
 
-    test('All five are standalone menus with full privileges', () {
+    test('All eight are standalone menus with full privileges', () {
       expect(visibleFpm(subHeaderList: const ['050', '051', '052']), [
         'FPM Dashboard',
         'FPM Member Report',
+        'Reminder Service',
+        'Survey Kepuasan',
+        'Redeemed Voucher',
         'Daily Bengkel',
         'Daily Mekanik',
         'Monthly Bengkel',
@@ -354,13 +357,17 @@ void main() {
     });
 
     test('Excel reports stay hidden without their own privilege', () {
-      expect(visibleFpm(subHeaderList: const []), [
+      const liveMenus = [
         'FPM Dashboard',
         'FPM Member Report',
-      ]);
+        'Reminder Service',
+        'Survey Kepuasan',
+        'Redeemed Voucher',
+      ];
+
+      expect(visibleFpm(subHeaderList: const []), liveMenus);
       expect(visibleFpm(subHeaderList: const ['051']), [
-        'FPM Dashboard',
-        'FPM Member Report',
+        ...liveMenus,
         'Daily Mekanik',
       ]);
     });
@@ -377,6 +384,9 @@ void main() {
 
     test('Daily and monthly reports export Excel, the rest display data', () {
       expect(fpmDashboards.map((d) => d.isExport), [
+        false,
+        false,
+        false,
         false,
         false,
         true,

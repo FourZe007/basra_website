@@ -40,6 +40,7 @@ import 'package:stsj/dashboard-fixup/pages/dashboard2_page.dart';
 import 'package:stsj/dashboard-fixup/pages/dashboard3_page.dart';
 import 'package:stsj/dashboard-fixup/pages/dashboard4_page.dart';
 import 'package:stsj/dashboard-fixup/pages/dashboard5_page.dart';
+import 'package:stsj/dashboard-fixup/pages/fpm_browse_pages.dart';
 import 'package:stsj/dashboard-fixup/pages/import_excel.dart';
 import 'package:stsj/booking-service/booking_service_main.dart';
 import 'package:stsj/dashboard_pemetaan/pages/filter_dashboard.dart';
@@ -186,6 +187,27 @@ class RouterSettings {
                 path: 'memberReport',
                 pageBuilder: (context, state) {
                   return MaterialPage(child: Dashboard5Page());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.fpmReminderService,
+                path: 'reminderService',
+                pageBuilder: (context, state) {
+                  return const MaterialPage(child: ReminderServicePage());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.fpmSurveyKepuasan,
+                path: 'surveyKepuasan',
+                pageBuilder: (context, state) {
+                  return const MaterialPage(child: SurveyKepuasanPage());
+                },
+              ),
+              GoRoute(
+                name: RoutesConstant.fpmRedeemedVoucher,
+                path: 'redeemedVoucher',
+                pageBuilder: (context, state) {
+                  return const MaterialPage(child: RedeemedVoucherPage());
                 },
               ),
               GoRoute(
