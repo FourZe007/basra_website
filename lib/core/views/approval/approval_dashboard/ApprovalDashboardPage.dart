@@ -263,6 +263,11 @@ class _DashboardApprovalPageState extends State<DashboardApprovalPage> {
                     FlagA3: e['FlagA3'],
                     FlagA4: e['FlagA4'],
                     FlagA5: e['FlagA5'],
+                    StatusDateA1: e['StatusDateA1'],
+                    StatusDateA2: e['StatusDateA2'],
+                    StatusDateA3: e['StatusDateA3'],
+                    StatusDateA4: e['StatusDateA4'],
+                    StatusDateA5: e['StatusDateA5'],
                     Detail: _toDetailList(e['Detail']),
                   ))
               .toList();
@@ -459,6 +464,11 @@ class _DashboardApprovalPageState extends State<DashboardApprovalPage> {
                     FlagA4: e['FlagA4'],
                     FlagA5: e['FlagA5'],
                     UserIDPengajuan: e['UserID'],
+                    StatusDateA1: e['StatusDateA1'],
+                    StatusDateA2: e['StatusDateA2'],
+                    StatusDateA3: e['StatusDateA3'],
+                    StatusDateA4: e['StatusDateA4'],
+                    StatusDateA5: e['StatusDateA5'],
                     ApprovalLevel: 0,
                   ))
               .toList();

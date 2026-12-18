@@ -219,6 +219,11 @@ class _ApprovalListCustomerPageState extends State<ApprovalListCustomerPage> {
         FlagA4: _i(item['FlagA4']),
         FlagA5: _i(item['FlagA5']),
         UserIDPengajuan: item['UserID'],
+        StatusDateA1: item['StatusDateA1'],
+        StatusDateA2: item['StatusDateA2'],
+        StatusDateA3: item['StatusDateA3'],
+        StatusDateA4: item['StatusDateA4'],
+        StatusDateA5: item['StatusDateA5'],
         ApprovalLevel: level);
   }
 

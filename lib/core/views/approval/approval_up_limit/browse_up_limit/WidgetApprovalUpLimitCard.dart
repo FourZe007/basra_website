@@ -78,7 +78,7 @@ class _ApprovalUpLimitCardState extends State<ApprovalUpLimitCard> {
                 Row(
                   children: [
                     Expanded(child: _info('Nama Owner', item.CustomerID)),
-                    Expanded(child: _info('Tanggal', item.SysDate)),
+                    Expanded(child: _info('Tanggal Diajukan', item.SubmitDate)),
                     const Icon(Icons.chevron_right, color: Colors.black45),
                   ],
                 ),

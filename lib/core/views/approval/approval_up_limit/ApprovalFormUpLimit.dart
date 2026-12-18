@@ -11,7 +11,7 @@ const _green = Color(0xFF2E9E5B);
 const _red = Color(0xFFE53935);
 const _border = Color(0xFFE6E8EE);
 
-String _rupiah(double v) {
+String rupiah(double v) {
   final s = v.round().toString();
   final buf = StringBuffer();
   for (int i = 0; i < s.length; i++) {
@@ -727,10 +727,10 @@ class ApprovalTabs extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _groupLabel('Credit Limit YGP'),
-        _currentVsNew('Limit Saat ini', item.CurrentYGPLimit.toString(), 'Usulan Limit Baru', item.NewYGPLimit.toString()),
+        _currentVsNew('Limit Saat ini', rupiah(item.CurrentYGPLimit), 'Usulan Limit Baru', rupiah(item.NewYGPLimit)),
         const SizedBox(height: 14),
         _groupLabel('Credit Limit Oli'),
-        _currentVsNew('Limit Saat ini', item.CurrentOilLimit.toString(), 'Usulan Limit Baru', item.NewOilLimit.toString()),
+        _currentVsNew('Limit Saat ini', rupiah(item.CurrentOilLimit), 'Usulan Limit Baru', rupiah(item.NewOilLimit)),
         const SizedBox(height: 14),
         _groupLabel('Diskon (%)'),
         _currentVsNew('Diskon Saat ini', item.CurrentBasicDisc.toString(), 'Usulan Diskon Baru', item.NewBasicDisc.toString()),
@@ -856,26 +856,36 @@ class ApprovalTabs extends StatelessWidget {
       },
       {
         'title': 'Review Manager Area',
+        'subtitle': item.A1UserID,
+        'date': item.StatusDateA1,
         'done': _isApproved(item.StatusA1),
         'rejected': _isRejected(item.StatusA1),
       },
       {
         'title': 'Review Finance',
+        'subtitle': item.A2UserID,
+        'date': item.StatusDateA2,
         'done': _isApproved(item.StatusA2),
         'rejected': _isRejected(item.StatusA2),
       },
       {
         'title': 'Review GM I',
+        'subtitle': item.A3UserID,
+        'date': item.StatusDateA3,
         'done': _isApproved(item.StatusA3),
         'rejected': _isRejected(item.StatusA3),
       },
       {
         'title': 'Review GM II',
+        'subtitle': item.A4UserID,
+        'date': item.StatusDateA4,
         'done': _isApproved(item.StatusA4),
         'rejected': _isRejected(item.StatusA4),
       },
       {
         'title': 'Final Review Direktur',
+        'subtitle': item.A5UserID,
+        'date': item.StatusDateA5,
         'done': _isApproved(item.StatusA5),
         'rejected': _isRejected(item.StatusA5),
       },
@@ -921,9 +931,9 @@ class ApprovalTabs extends StatelessWidget {
         final String subtitle = first
             ? (s['subtitle'] ?? '-')
             : status == 3
-                ? 'Rejected'
-                : (done ? 'Approved' : 'Pending');
-        final String date = first ? (s['date'] ?? '-') : '-';
+                ? 'Ditolak oleh ${s['subtitle']}'
+                : (done ? 'Disetujui oleh ${s['subtitle']}' : 'Menunggu');
+        final String date = s['date'] ?? '-';
 
         // badge untuk step selesai / proses / ditolak
         Widget? badge;

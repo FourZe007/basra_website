@@ -630,26 +630,36 @@ class ApprovalTabs extends StatelessWidget {
       },
       {
         'title': 'Review Manager Area',
+        'subtitle': item.A1UserID,
+        'date': item.StatusDateA1,
         'done': _isApproved(item.StatusManagerArea),
         'rejected': _isRejected(item.StatusManagerArea),
       },
       {
         'title': 'Review Finance',
+        'subtitle': item.A2UserID,
+        'date': item.StatusDateA2,
         'done': _isApproved(item.StatusFinance),
         'rejected': _isRejected(item.StatusFinance),
       },
       {
         'title': 'Review GM I',
+        'subtitle': item.A3UserID,
+        'date': item.StatusDateA3,
         'done': _isApproved(item.StatusGM1),
         'rejected': _isRejected(item.StatusGM1),
       },
       {
         'title': 'Review GM II',
+        'subtitle': item.A4UserID,
+        'date': item.StatusDateA4,
         'done': _isApproved(item.StatusGM2),
         'rejected': _isRejected(item.StatusGM2),
       },
       {
         'title': 'Final Review Direktur',
+        'subtitle': item.A5UserID,
+        'date': item.StatusDateA5,
         'done': _isApproved(item.StatusDirektur),
         'rejected': _isRejected(item.StatusDirektur),
       },
@@ -695,9 +705,9 @@ class ApprovalTabs extends StatelessWidget {
         final String subtitle = first
             ? (s['subtitle'] ?? '-')
             : status == 3
-                ? 'Rejected'
-                : (done ? 'Approved' : 'Pending');
-        final String date = first ? (s['date'] ?? '-') : '-';
+                ? 'Ditolak oleh ${s['subtitle']}'
+                : (done ? 'Disetujui oleh ${s['subtitle']}' : 'Menunggu');
+        final String date = s['date'] ?? '-';
 
         // badge untuk step selesai / proses / ditolak
         Widget? badge;
