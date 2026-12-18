@@ -182,6 +182,7 @@ class _ApprovalListCustomerPageState extends State<ApprovalListCustomerPage> {
         NamaToko: _s(item['ShopName']),
         NamaOwner: _s(item['OwnerName']),
         TanggalDibuat: _s(item['SysDate']),
+        SubmitDate: _s(item['SubmitDate']),
         StatusName: _s(item['StatusName']),
         NoPelanggan: 'PATEN',
         NoTelepon: _s(item['PhoneNo']),
@@ -224,6 +225,11 @@ class _ApprovalListCustomerPageState extends State<ApprovalListCustomerPage> {
         StatusDateA3: item['StatusDateA3'],
         StatusDateA4: item['StatusDateA4'],
         StatusDateA5: item['StatusDateA5'],
+        ShopProvince: item['ShopProvince'],
+        ShopDistrict: item['ShopDistrict'],
+        ShopSubDistrict: item['ShopSubDistrict'],
+        ShopVillage: item['ShopVillage'],
+        ShopPostalCode: item['ShopPostalCode'],
         ApprovalLevel: level);
   }
 

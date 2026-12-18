@@ -446,6 +446,44 @@ class ApprovalTabs extends StatelessWidget {
         ),
       );
 
+  Widget _alamatRow(
+    String label,
+    String province,
+    String district,
+    String subDistrict,
+    String village,
+    String alamat,
+  ) {
+    String pre(String prefix, String v) => v.trim().isEmpty ? '' : '$prefix ${v.trim()}';
+
+    final value = [
+      alamat.trim(),
+      pre('Kel.', village),
+      pre('Kec.', subDistrict),
+      pre('Kab./Kota', district),
+      pre('Prov.', province),
+    ].where((e) => e.isNotEmpty).join(', ');
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(label, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+          ),
+          Expanded(
+            child: Text(
+              value.isEmpty ? '-' : value,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _infoTab() {
     final metode = item.C_TOP > 0 ? 'CASH (${item.C_TOP} Hari)' : 'CASH';
     return ListView(
@@ -455,7 +493,7 @@ class ApprovalTabs extends StatelessWidget {
         const SizedBox(height: 4),
         _row('Nama Pemilik', item.NamaOwner),
         _row('Nama Toko', item.NamaToko),
-        _row('Alamat Toko', item.AlamatToko),
+        _alamatRow('Alamat toko', item.ShopProvince, item.ShopDistrict, item.ShopDistrict, item.ShopVillage, item.AlamatToko),
         _row('No. Telepon', item.NoTelepon),
         _row('NPWP', item.NPWP),
         _row('Target YGP', _rupiah(item.TargetYGP)),

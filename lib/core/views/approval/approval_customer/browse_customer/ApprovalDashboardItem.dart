@@ -29,6 +29,7 @@ class ApprovalItem {
   final String StatusDirektur;
 
   final String TanggalDibuat;
+  final String SubmitDate;
   final String StatusName;
 
   final String A1UserID;
@@ -51,6 +52,12 @@ class ApprovalItem {
 
   final int ApprovalLevel;
   final String UserIDPengajuan;
+
+  final String ShopProvince;
+  final String ShopDistrict;
+  final String ShopSubDistrict;
+  final String ShopVillage;
+  final String ShopPostalCode;
 
   ApprovalItem({
     required this.NomorNumerator,
@@ -82,6 +89,7 @@ class ApprovalItem {
     required this.StatusGM2,
     required this.StatusDirektur,
     required this.TanggalDibuat,
+    required this.SubmitDate,
     required this.StatusName,
     required this.A1UserID,
     required this.A2UserID,
@@ -99,6 +107,12 @@ class ApprovalItem {
     required this.StatusDateA3,
     required this.StatusDateA4,
     required this.StatusDateA5,
+    // shop section
+    required this.ShopProvince,
+    required this.ShopDistrict,
+    required this.ShopSubDistrict,
+    required this.ShopPostalCode,
+    required this.ShopVillage,
     this.ApprovalLevel = 0,
   });
 }
