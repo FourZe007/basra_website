@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:html' as html; // hanya jalan di Flutter web
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'package:stsj/core/views/approval/approval_customer/browse_customer/ListB
 import 'package:stsj/core/views/approval/approval_customer/form_customer/ApprovalFormPage.dart';
 import 'package:stsj/core/views/approval/approval_dashboard/ApprovalCustomerDashboard.dart';
 import 'package:stsj/core/views/approval/approval_dashboard/ApprovalUpLimitDashboard.dart';
+import 'package:stsj/core/views/approval/approval_dashboard/ExportFileExcel.dart';
 import 'package:stsj/core/views/approval/approval_dashboard/RingkasanApproval.dart';
 import 'package:stsj/core/views/approval/approval_up_limit/browse_up_limit/ApprovalUpLimitItem.dart';
 import 'package:stsj/core/views/approval/approval_up_limit/browse_up_limit/ListBrowseUpLimit.dart';
@@ -182,10 +184,14 @@ class _DashboardApprovalPageState extends State<DashboardApprovalPage> {
   Future<void> _fetchDataUpLimit() async {
     try {
       // TODO: ganti dengan URL API kamu
+      String branch = widget.branch;
+      if (widget.UserID == 'MULYONO' || widget.UserID == 'CAHYA SUNJAYA' || widget.UserID == 'LUIS') {
+        branch = '';
+      }
       debugPrint("Kode Perusahaan dashboard fetch data up limit ${widget.KodePerusahaan}");
       final body = jsonEncode({
         "CompanyID": widget.KodePerusahaan,
-        "Branch": widget.branch,
+        "Branch": branch,
         "Shop": "98",
         "UserID": widget.UserID,
         "BeginDate": "",
@@ -371,9 +377,15 @@ class _DashboardApprovalPageState extends State<DashboardApprovalPage> {
     try {
       // TODO: ganti dengan URL API kamu
       debugPrint("Kode Perusahaan dashboard ${widget.KodePerusahaan}");
+      debugPrint("widget branch ${widget.branch}");
+
+      String branch = widget.branch;
+      if (widget.UserID == 'MULYONO' || widget.UserID == 'CAHYA SUNJAYA' || widget.UserID == 'LUIS') {
+        branch = '';
+      }
       final body = jsonEncode({
         "CompanyID": widget.KodePerusahaan,
-        "Branch": widget.branch,
+        "Branch": branch,
         "Shop": "98",
         "UserID": widget.UserID,
         "BeginDate": "",
@@ -523,6 +535,41 @@ class _DashboardApprovalPageState extends State<DashboardApprovalPage> {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
+                FilterExportSection(
+                  onChanged: (begin, end, jenis) {
+                    // opsional: simpan filter ke state
+                  },
+                  onExport: (begin, end, jenis) async {
+                    String tgl(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+                    String branch = widget.branch;
+                    if (widget.UserID == 'MULYONO' || widget.UserID == 'CAHYA SUNJAYA' || widget.UserID == 'LUIS') {
+                      branch = '';
+                    }
+                    final param = {
+                      'PT': 'STSJ',
+                      'ReportName': jenis == FilterExportSection.customerBaru
+                          ? 'REKAP PENGAJUAN CUSTOMER' // sesuaikan nama report-nya
+                          : 'REKAP PENGAJUAN LIMIT KREDIT CUSTOMER',
+                      'UserID': '',
+                      'Filter1': 'STSJ',
+                      'Filter2': branch,
+                      'Filter3': widget.shop,
+                      'Filter4': '', // asumsi: begin date
+                      'Filter5': tgl(begin), // asumsi: end date
+                      'Filter6': tgl(end),
+                      'Filter7': ''
+                    };
+
+                    final uri = Uri.https('basra.yamaha-jatim.co.id:2449', '/Report/ExportXls', {
+                      'PT': 'SIS',
+                      'Param': jsonEncode(param),
+                    });
+
+                    html.window.location.href = uri.toString();
+                  },
+                ),
+                const SizedBox(height: 16),
                 RingkasanApprovalSection(
                   filter: _filter,
                   all: _all,

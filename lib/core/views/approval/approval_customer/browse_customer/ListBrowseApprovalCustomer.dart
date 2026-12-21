@@ -241,10 +241,16 @@ class _ApprovalListCustomerPageState extends State<ApprovalListCustomerPage> {
       // widget.UserName = 'LAURENTIUS PANTORO';
       debugPrint("Branch ${widget.branch}");
       debugPrint("Shop ${widget.shop}");
+      debugPrint("username ${widget.UserName}");
+
+      String branch = widget.branch;
+      if (widget.UserName == 'MULYONO' || widget.UserName == 'CAHYA SUNJAYA' || widget.UserName == 'LUIS') {
+        branch = '';
+      }
 
       final body = jsonEncode({
         'CompanyID': widget.KodePerusahaan,
-        'Branch': widget.branch,
+        'Branch': branch,
         'Shop': '98',
         'UserID': widget.UserName,
         'BeginDate': '',

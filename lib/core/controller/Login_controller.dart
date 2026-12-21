@@ -4,7 +4,9 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stsj/global/globalVar.dart';
 import 'package:stsj/core/models/AuthModel/DataAuth.dart';
+import 'package:stsj/global/api.dart';
 
 class DataLoginController {
   static Future<List<DataLogin>> login(String User, String Password) async {
@@ -40,10 +42,11 @@ class DataLoginController {
       if (response.statusCode == 200) {
         var jsonLogin = jsonDecode(response.body);
 
-        List<DataLogin> listlogin = (jsonLogin['Data'] as List)
-            .map<DataLogin>((data) => DataLogin.fromJson(data))
-            .toList();
-
+        List<DataLogin> listlogin = (jsonLogin['Data'] as List).map<DataLogin>((data) => DataLogin.fromJson(data)).toList();
+        final data = jsonLogin['Data'] as List;
+        if (data.isNotEmpty) {
+          GlobalVar.branch = data[0]['BBranch']; // "54"
+        }
         return listlogin;
       } else {
         throw Exception("Terjadi kesalahan");
