@@ -8,6 +8,58 @@ import 'package:stsj/dashboard-fixup/pages/fpm_browse_page.dart';
 import 'package:stsj/dashboard-fixup/services/api.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 
+const List<String> _monthNames = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+];
+
+/// `2026-04-22` as `22 Apr 2026`. Anything that is not a date is left as it is.
+String _readableDate(String value) {
+  final date = DateTime.tryParse(value);
+  if (date == null) return value.isEmpty ? '-' : value;
+  return '${date.day} ${_monthNames[date.month - 1]} ${date.year}';
+}
+
+/// The workshop, with the date of the transaction there under it.
+Widget _workshopAndDate(ServiceNotification row) {
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        row.bsName.isEmpty ? '-' : row.bsName,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.event_outlined,
+            size: 13,
+            color: AppColors.textSecondary,
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              _readableDate(row.transDate),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
 /// Columns shared by the reminder service and satisfaction survey lists.
 @visibleForTesting
 final List<BrowseColumn<ServiceNotification>> notificationColumns = [
@@ -15,11 +67,14 @@ final List<BrowseColumn<ServiceNotification>> notificationColumns = [
   BrowseColumn('NAMA', (row) => row.memberName, flex: 1.3),
   BrowseColumn('TELEPON', (row) => Format.phoneFormat(row.phoneNo)),
   BrowseColumn('EMAIL', (row) => row.emailAddress, flex: 1.2),
-  BrowseColumn('BENGKEL', (row) => row.bsName, flex: 1.4),
+  BrowseColumn(
+    'BENGKEL / TGL TRANSAKSI',
+    (row) => '${row.bsName}\n${_readableDate(row.transDate)}',
+    flex: 1.8,
+    cell: _workshopAndDate,
+  ),
   BrowseColumn('UNIT', (row) => row.unitId, flex: 1.1),
   BrowseColumn('NO. POLISI', (row) => row.plateNo),
-  BrowseColumn('TGL TRANSAKSI', (row) => Format.tanggalFormat(row.transDate)),
-  BrowseColumn('TGL SISTEM', (row) => Format.tanggalFormat(row.sysDate)),
 ];
 
 /// Summary cards shared by the reminder service and satisfaction survey lists.

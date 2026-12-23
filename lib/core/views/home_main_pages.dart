@@ -43,7 +43,7 @@ class _HomePagesState extends State<HomePages> with AutomaticKeepAliveClientMixi
         state.setCompanyName(currentPt);
         if (mounted) {
           final loginpt = Provider.of<PtModel>(context, listen: false);
-          if (currentPt.isNotEmpty && loginpt.getPT.isEmpty) {
+          if (currentPt.isNotEmpty && loginpt.getPT != currentPt) {
             loginpt.setPT(currentPt);
           }
         }
@@ -59,13 +59,7 @@ class _HomePagesState extends State<HomePages> with AutomaticKeepAliveClientMixi
           state.setStaticMenuNotifier(policy.resolveInitialMenu(data));
 
           state.headerList.clear();
-          state.headerList.addAll(data.map((e) {
-            if (e.isAllowView == 1) {
-              return e.category;
-            } else {
-              return '-';
-            }
-          }).toList());
+          state.headerList.addAll(MenuAccessPolicy.allowedCategories(data));
           if (state.headerList.isEmpty) {
             state.headerList.add('dashboard');
           }

@@ -15,9 +15,15 @@ class ReportMenuComponent extends HookWidget {
   Widget build(BuildContext context) {
     useEffect(() => null);
     final state = Provider.of<MenuState>(context);
-    if (MenuAccessPolicy.isBookingOnlyLevel(state.getEntryLevelId)) {
+    final policy = MenuAccessPolicy.fromState(state);
+    if (policy.isBookingOnly) {
       return const SizedBox.shrink();
     }
+    bool canView(String accessCode, String route) => policy.canViewItem(
+          categoryKey: 'INFORMATION',
+          routeName: route,
+          accessCode: accessCode,
+        );
 
     return SizedBox(
       width: double.infinity,
@@ -34,7 +40,7 @@ class ReportMenuComponent extends HookWidget {
               runSpacing: spacing,
               alignment: WrapAlignment.start,
               children: [
-                if (state.getSubHeaderList.contains('300'))
+                if (canView('300', RoutesConstant.report))
                   _buildMenuItem(
                     context,
                     'assets/images/progress-report.png',
@@ -44,7 +50,7 @@ class ReportMenuComponent extends HookWidget {
                     itemWidth: itemWidth,
                     iconSize: iconSize,
                   ),
-                if (state.getSubHeaderList.contains('304'))
+                if (canView('304', RoutesConstant.absentHistory))
                   _buildMenuItem(
                     context,
                     'assets/images/img_dailytask.png',
@@ -54,7 +60,7 @@ class ReportMenuComponent extends HookWidget {
                     itemWidth: itemWidth,
                     iconSize: iconSize,
                   ),
-                if (state.getSubHeaderList.contains('305'))
+                if (canView('305', RoutesConstant.browseSalesman))
                   _buildMenuItem(
                     context,
                     'assets/images/salesman.png',

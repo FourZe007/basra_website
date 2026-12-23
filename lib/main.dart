@@ -42,7 +42,10 @@ class MyApp extends StatelessWidget {
           PointerDeviceKind.mouse,
         },
       ),
-      localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate
+      ],
       supportedLocales: const [Locale('en'), Locale('id')],
       theme: AppTheme.lightTheme,
     );

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stsj/core/models/AuthModel/DataAuth.dart';
@@ -146,6 +148,11 @@ class Auth {
     await prefs.setBool('SP', spAuth);
     await prefs.setBool('Spr', sprauth);
     await prefs.setBool('RM', rmAuth);
+
+    await prefs.setString(
+      'CompanyAccessList',
+      jsonEncode(dataDT.map((e) => e.toJson()).toList()),
+    );
 
     print('Data disimpan dalam SharedPreferences.');
   }

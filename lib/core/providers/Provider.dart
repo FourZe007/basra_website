@@ -1,5 +1,6 @@
 // ignore_for_file: non_constant_identifier_names, use_build_context_synchronously
 
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -171,6 +172,25 @@ class MenuState with ChangeNotifier, _SafeChangeNotifier {
 
   List<DataDT> userCompanyAccList = [];
   List<DataDT> get getUserCompanyAccList => userCompanyAccList;
+
+  /// The user's level on [companyCode], or null when there is none. The list
+  /// is restored from storage because a page reload empties it.
+  Future<DataDT?> findCompanyAccess(String companyCode) async {
+    if (userCompanyAccList.isEmpty) {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString('CompanyAccessList');
+      if (saved != null) {
+        userCompanyAccList.addAll(
+          (jsonDecode(saved) as List).map((e) => DataDT.fromJson(e)),
+        );
+      }
+    }
+
+    for (final data in userCompanyAccList) {
+      if (data.pt.toUpperCase() == companyCode.toUpperCase()) return data;
+    }
+    return null;
+  }
 
   // ================================================================
   // ======================== User Access ===========================

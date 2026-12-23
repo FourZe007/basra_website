@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stsj/core/cleanArc/dashboard_service/pages/service_dialog_filter.dart';
 import 'package:stsj/core/config/menu_access_policy.dart';
+import 'package:stsj/core/models/AuthModel/user_access.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/dashboard-fixup/pages/fpm_dialog_filter.dart';
 import 'package:stsj/dashboard-fixup/utilities/fpm_dashboard.dart';
@@ -157,6 +158,11 @@ final List<_SidebarCategory> _catalog = [
       _SidebarItem(label: 'Import Alokasi BM', icon: Icons.file_upload_outlined, routeName: 'importAlokasiBM', accessCode: '402'),
       _SidebarItem(label: 'Koreksi Alokasi', icon: Icons.edit_note_outlined, routeName: 'koreksiAlokasiBM', accessCode: '403'),
       _SidebarItem(label: 'Cetak QR', icon: Icons.qr_code_rounded, routeName: 'importCetakQR', accessCode: '406'),
+      _SidebarItem(
+          label: 'Ganti Koordinat',
+          icon: Icons.edit_location_alt_outlined,
+          routeName: 'gantiKoordinat',
+          accessCode: MenuAccessPolicy.gantiKoordinatAccessCode),
     ],
   ),
 ];
@@ -340,33 +346,31 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar> with SingleTick
     String companyCode,
   ) async {
     final loginpt = Provider.of<PtModel>(context, listen: false);
-    state.setStaticMenuNotifier('');
-    loginpt.setPT(companyCode);
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final target = await state.findCompanyAccess(companyCode);
+    final access = target == null ? <ModelUserAccess>[] : await state.fetchUserAccess(companyCode, target.accessId);
 
-    for (var data in state.getUserCompanyAccList) {
-      if (data.pt.toUpperCase() == companyCode.toUpperCase()) {
-        state.entryLevelId = data.accessId;
-        await prefs.setString('EntryLevelID', data.accessId);
-        await prefs.setString('EntryLevelName', data.accessName);
-      }
-    }
-    await prefs.setString('CompanyName', companyCode);
+    // Change nothing unless the target PT grants access, so the previous PT's
+    // menus never appear under the new company name.
+    if (target != null && access.isNotEmpty) {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      state.setStaticMenuNotifier('');
+      loginpt.setPT(companyCode);
+      await prefs.setString('EntryLevelID', target.accessId);
+      await prefs.setString('EntryLevelName', target.accessName);
+      await prefs.setString('CompanyName', companyCode);
 
-    _entryLevelId = prefs.getString('EntryLevelID') ?? '';
-    state.entryLevelId = _entryLevelId;
-    state.entryLevelName = prefs.getString('EntryLevelName') ?? '';
-    state.setCompanyName(companyCode);
+      _entryLevelId = target.accessId;
+      state.entryLevelId = target.accessId;
+      state.entryLevelName = target.accessName;
+      state.setCompanyName(companyCode);
 
-    setState(() {
-      _companyName = companyCode;
-    });
+      setState(() {
+        _companyName = companyCode;
+      });
 
-    final access = await state.fetchUserAccess(companyCode, state.getEntryLevelId);
-    await state.fetchSipSalesBranches(companyCode);
-    await state.readCompanyAuthorization();
+      await state.fetchSipSalesBranches(companyCode);
+      await state.readCompanyAuthorization();
 
-    if (access.isNotEmpty) {
       state.userAccessList.clear();
       state.userAccessList.addAll(access);
 
@@ -374,14 +378,7 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar> with SingleTick
       state.setStaticMenuNotifier(policy.resolveInitialMenu(access));
 
       state.headerList.clear();
-      state.headerList.addAll(access.map((e) => e.category).toSet().toList());
-      state.headerList.addAll(access.map((e) {
-        if (e.isAllowView == 1) {
-          return e.category;
-        } else {
-          return '-';
-        }
-      }).toList());
+      state.headerList.addAll(MenuAccessPolicy.allowedCategories(access));
 
       if (state.headerList.isEmpty) {
         state.headerList.add('dashboard');
@@ -473,9 +470,6 @@ class _CollapsibleSidebarState extends State<CollapsibleSidebar> with SingleTick
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: _catalog
-                              .where(
-                                (cat) => _policy(state).shouldShowCategoryInSidebar(cat.categoryKey),
-                              )
                               .map(
                                 (cat) => _buildCategory(
                                   context: context,

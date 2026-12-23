@@ -54,6 +54,12 @@ class DataDT {
       accessName: json['EntryLevelName'],
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'PT': pt,
+        'EntryLevelID': accessId,
+        'EntryLevelName': accessName,
+      };
 }
 
 class DataPrivilege {

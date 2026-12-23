@@ -15,9 +15,15 @@ class ToolsMenuComponent extends HookWidget {
   Widget build(BuildContext context) {
     useEffect(() => null);
     final provider = Provider.of<MenuState>(context);
-    if (MenuAccessPolicy.isBookingOnlyLevel(provider.getEntryLevelId)) {
+    final policy = MenuAccessPolicy.fromState(provider);
+    if (policy.isBookingOnly) {
       return const SizedBox.shrink();
     }
+    bool canView(String accessCode, String route) => policy.canViewItem(
+          categoryKey: 'TOOLS',
+          routeName: route,
+          accessCode: accessCode,
+        );
 
     return SizedBox(
       width: double.infinity,
@@ -34,7 +40,7 @@ class ToolsMenuComponent extends HookWidget {
               runSpacing: spacing,
               alignment: WrapAlignment.start,
               children: [
-                if (provider.getSubHeaderList.contains('400'))
+                if (canView('400', RoutesConstant.service))
                   _buildMenuItem(
                     context,
                     'assets/images/service.png',
@@ -43,7 +49,7 @@ class ToolsMenuComponent extends HookWidget {
                     itemWidth: itemWidth,
                     iconSize: iconSize,
                   ),
-                if (provider.getSubHeaderList.contains('401'))
+                if (canView('401', RoutesConstant.branchFreeStock))
                   _buildMenuItem(
                     context,
                     'assets/images/stock.png',
@@ -52,7 +58,7 @@ class ToolsMenuComponent extends HookWidget {
                     itemWidth: itemWidth,
                     iconSize: iconSize,
                   ),
-                if (provider.getSubHeaderList.contains('402'))
+                if (canView('402', RoutesConstant.importAlokasiBM))
                   _buildMenuItem(
                     context,
                     'assets/images/import.png',
@@ -61,7 +67,7 @@ class ToolsMenuComponent extends HookWidget {
                     itemWidth: itemWidth,
                     iconSize: iconSize,
                   ),
-                if (provider.getSubHeaderList.contains('403'))
+                if (canView('403', RoutesConstant.koreksiAlokasiBM))
                   _buildMenuItem(
                     context,
                     'assets/images/edit.png',
@@ -70,12 +76,22 @@ class ToolsMenuComponent extends HookWidget {
                     itemWidth: itemWidth,
                     iconSize: iconSize,
                   ),
-                if (provider.getSubHeaderList.contains('406'))
+                if (canView('406', RoutesConstant.importCetakQR))
                   _buildMenuItem(
                     context,
                     'assets/images/import.png',
                     'Import Cetak QR',
                     RoutesConstant.importCetakQR,
+                    itemWidth: itemWidth,
+                    iconSize: iconSize,
+                  ),
+                if (canView(MenuAccessPolicy.gantiKoordinatAccessCode,
+                    RoutesConstant.gantiKoordinat))
+                  _buildMenuItem(
+                    context,
+                    'assets/images/maps.png',
+                    'Ganti Koordinat',
+                    RoutesConstant.gantiKoordinat,
                     itemWidth: itemWidth,
                     iconSize: iconSize,
                   ),

@@ -90,4 +90,5 @@ class RoutesConstant {
   static String manpowercondition = "manpowercondition";
   static String networkreport = "networkreport";
   static String importCetakQR = "importCetakQR";
+  static String gantiKoordinat = "gantiKoordinat";
 }

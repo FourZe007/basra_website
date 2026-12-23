@@ -88,13 +88,7 @@ class _LoginPagesState extends State<LoginPages> {
           state.setStaticMenuNotifier(policy.resolveInitialMenu(data));
 
           state.headerList.clear();
-          state.headerList.addAll(data.map((e) {
-            if (e.isAllowView == 1) {
-              return e.category;
-            } else {
-              return '-';
-            }
-          }).toList());
+          state.headerList.addAll(MenuAccessPolicy.allowedCategories(data));
           if (state.headerList.isEmpty) {
             state.headerList.add('dashboard');
           }

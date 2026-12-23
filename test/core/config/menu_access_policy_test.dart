@@ -16,40 +16,29 @@ ModelUserAccess _access(String category, String menuNumber, {int allowView = 1})
 
 void main() {
   group('MenuAccessPolicy - EntryLevelID 36', () {
-    test('STSJ shows FPM, Booking Service, and Dashboard Sparepart STSJ only', () {
+    test('STSJ shows Dashboard Sparepart STSJ and no SAMP menus', () {
       final policy = MenuAccessPolicy(
         entryLevelId: '36',
         companyCode: 'STSJ',
         headerList: const ['SALES ACTIVITY'],
         subHeaderList: const ['120'],
-        companyAuthorization: const ['STSJ', 'SAMP'],
       );
 
       expect(policy.canViewCategory('DASHBOARD'), isTrue);
       expect(policy.canViewCategory('SALES ACTIVITY'), isFalse);
-      expect(policy.shouldShowCategoryInSidebar('SALES ACTIVITY'), isFalse);
 
-      expect(
-        policy.canViewDashboardItem(
-          routeName: RoutesConstant.fpm1stDashboard,
-          accessCode: MenuAccessPolicy.sampFpmAccessCode,
-        ),
-        isTrue,
-      );
-      expect(
-        policy.canViewDashboardItem(
-          routeName: RoutesConstant.fpmImportExcel,
-          accessCode: MenuAccessPolicy.sampFpmAccessCode,
-        ),
-        isTrue,
-      );
-      expect(
-        policy.canViewDashboardItem(
-          routeName: RoutesConstant.bookingService,
-          accessCode: MenuAccessPolicy.sampFpmAccessCode,
-        ),
-        isTrue,
-      );
+      for (final entry in MenuAccessPolicy.companyScopedRoutes.entries) {
+        if (entry.value != 'SAMP') continue;
+        expect(
+          policy.canViewDashboardItem(
+            routeName: entry.key,
+            accessCode: MenuAccessPolicy.sampFpmAccessCode,
+          ),
+          isFalse,
+          reason: '${entry.key} belongs to SAMP',
+        );
+        expect(policy.canOpenRoute(entry.key), isFalse);
+      }
       expect(
         policy.canViewDashboardItem(
           routeName: RoutesConstant.dashboardSparepartstsj,
@@ -78,7 +67,6 @@ void main() {
         companyCode: 'SAMP',
         headerList: const ['DASHBOARD'],
         subHeaderList: const ['003', '004', '005', '006', '007'],
-        companyAuthorization: const ['STSJ', 'SAMP'],
       );
 
       expect(policy.canViewCategory('DASHBOARD'), isTrue);
@@ -125,7 +113,6 @@ void main() {
         companyCode: 'SAMP',
         headerList: const ['DASHBOARD'],
         subHeaderList: const ['003', '004', '005', '006', '007'],
-        companyAuthorization: const ['STSJ', 'SAMP'],
       );
 
       expect(
@@ -148,7 +135,6 @@ void main() {
         companyCode: 'SAMP',
         headerList: const ['DASHBOARD', 'SALES ACTIVITY'],
         subHeaderList: const ['003', '121'],
-        companyAuthorization: const ['STSJ', 'SAMP'],
       );
 
       expect(
@@ -166,7 +152,6 @@ void main() {
         companyCode: 'RSSM',
         headerList: const ['DASHBOARD'],
         subHeaderList: const ['003'],
-        companyAuthorization: const ['RSSM'],
       );
 
       expect(
@@ -190,15 +175,13 @@ void main() {
     test('EntryLevelID 50 only sees Booking Service inside Dashboard', () {
       final policy = MenuAccessPolicy(
         entryLevelId: '50',
-        companyCode: 'STSJ',
+        companyCode: 'SAMP',
         headerList: const ['DASHBOARD', 'INFORMATION', 'TOOLS'],
         subHeaderList: const ['000', '003', '300', '400'],
-        companyAuthorization: const ['STSJ', 'SAMP'],
       );
 
       expect(policy.canViewCategory('DASHBOARD'), isTrue);
       expect(policy.canViewCategory('INFORMATION'), isFalse);
-      expect(policy.shouldShowCategoryInSidebar('TOOLS'), isFalse);
       expect(
         policy.canViewDashboardItem(
           routeName: RoutesConstant.bookingService,
@@ -223,13 +206,14 @@ void main() {
           companyCode: 'STSJ',
           headerList: const ['DASHBOARD', 'SALES ACTIVITY'],
           subHeaderList: const ['000', '100', '120', '121'],
-          companyAuthorization: const ['STSJ'],
         );
 
         expect(policy.canViewSalesActivity, isTrue);
         expect(policy.canViewCategory('SALES ACTIVITY'), isTrue);
         expect(policy.canViewSalesActivityItem('120'), isTrue);
-        expect(policy.canViewSalesActivityItem('121'), isTrue);
+        expect(policy.canViewSalesActivityItem('121'), isFalse);
+        expect(policy.canOpenRoute(RoutesConstant.dashboardSparepartstsj), isTrue);
+        expect(policy.canOpenRoute(RoutesConstant.dashboardSparepartsamp), isFalse);
         expect(
           policy.canViewDashboardItem(
             routeName: RoutesConstant.dashboardSparepartstsj,
@@ -253,11 +237,9 @@ void main() {
         companyCode: 'STSJ',
         headerList: const ['DASHBOARD', 'SALES ACTIVITY'],
         subHeaderList: const ['000', '100', '114', '116'],
-        companyAuthorization: const ['STSJ', 'SAMP'],
       );
 
       expect(stsjPolicy.canViewSalesActivity, isTrue);
-      expect(stsjPolicy.shouldShowCategoryInSidebar('SALES ACTIVITY'), isTrue);
       expect(stsjPolicy.canViewCategory('SALES ACTIVITY'), isTrue);
       expect(stsjPolicy.canViewSalesActivityItem('100'), isTrue);
       expect(stsjPolicy.canViewSalesActivityItem('114'), isTrue);
@@ -278,7 +260,6 @@ void main() {
           companyCode: otherCompany,
           headerList: const ['DASHBOARD', 'SALES ACTIVITY'],
           subHeaderList: const ['000', '100', '114'],
-          companyAuthorization: const ['STSJ', 'SAMP', 'RSSM'],
         );
 
         expect(
@@ -286,7 +267,6 @@ void main() {
           isFalse,
           reason: 'Expected Sales Activity blocked for EntryLevelID 41 on $otherCompany',
         );
-        expect(otherPolicy.shouldShowCategoryInSidebar('SALES ACTIVITY'), isFalse);
         expect(otherPolicy.canViewCategory('SALES ACTIVITY'), isFalse);
         expect(otherPolicy.canViewSalesActivityItem('100'), isFalse);
         expect(
@@ -306,7 +286,6 @@ void main() {
         companyCode: 'STSJ',
         headerList: const ['SALES ACTIVITY', 'INFORMATION'],
         subHeaderList: const ['114', '304'],
-        companyAuthorization: const ['STSJ'],
       );
 
       expect(
@@ -322,14 +301,13 @@ void main() {
   group('MenuAccessPolicy - FPM dashboards', () {
     List<String> visibleFpm({
       required List<String> subHeaderList,
-      List<String> companyAuthorization = const ['SAMP'],
+      String companyCode = 'SAMP',
     }) {
       final policy = MenuAccessPolicy(
         entryLevelId: '15',
-        companyCode: companyAuthorization.first,
+        companyCode: companyCode,
         headerList: const ['DASHBOARD'],
         subHeaderList: subHeaderList,
-        companyAuthorization: companyAuthorization,
       );
 
       return fpmDashboards
@@ -372,11 +350,11 @@ void main() {
       ]);
     });
 
-    test('No FPM dashboard without SAMP access', () {
+    test('No FPM dashboard while another PT is active', () {
       expect(
         visibleFpm(
           subHeaderList: const ['050', '051', '052'],
-          companyAuthorization: const ['RSSM'],
+          companyCode: 'RSSM',
         ),
         isEmpty,
       );
@@ -393,6 +371,174 @@ void main() {
         true,
         true,
       ]);
+    });
+  });
+
+  group('MenuAccessPolicy - direct URL access', () {
+    MenuAccessPolicy sampPolicy(List<String> subHeaderList) => MenuAccessPolicy(
+          entryLevelId: '15',
+          companyCode: 'SAMP',
+          headerList: const ['DASHBOARD'],
+          subHeaderList: subHeaderList,
+        );
+
+    test('Excel report routes need their own privilege', () {
+      final policy = sampPolicy(const ['051']);
+
+      expect(policy.canOpenRoute(RoutesConstant.fpm1stDashboard), isTrue);
+      expect(policy.canOpenRoute(RoutesConstant.fpm3rdDashboard), isTrue);
+      expect(policy.canOpenRoute(RoutesConstant.fpm2ndDashboard), isFalse);
+      expect(policy.canOpenRoute(RoutesConstant.dashboardSparepartstsj), isFalse);
+      expect(policy.canOpenRoute(RoutesConstant.dashboardSparepartsamp), isFalse);
+    });
+
+    MenuAccessPolicy stsjPolicy(String level, List<String> subHeaderList) =>
+        MenuAccessPolicy(
+          entryLevelId: level,
+          companyCode: 'STSJ',
+          headerList: const [],
+          subHeaderList: subHeaderList,
+        );
+
+    test('Every privileged route needs one of its own codes', () {
+      for (final entry in MenuAccessPolicy.privilegedRoutes.entries) {
+        expect(
+          stsjPolicy('53', const []).canOpenRoute(entry.key),
+          isFalse,
+          reason: entry.key,
+        );
+        for (final code in entry.value.accessCodes) {
+          expect(
+            stsjPolicy('53', [code]).canOpenRoute(entry.key),
+            isTrue,
+            reason: '${entry.key} with $code',
+          );
+        }
+      }
+    });
+
+    test('Sales Activity routes stay closed to other levels', () {
+      for (final entry in MenuAccessPolicy.privilegedRoutes.entries) {
+        if (entry.value.category != 'SALES ACTIVITY') continue;
+        expect(
+          stsjPolicy('13', entry.value.accessCodes).canOpenRoute(entry.key),
+          isFalse,
+          reason: entry.key,
+        );
+      }
+    });
+
+    test('Otorisasi SPK also opens with the Otorisasi privilege', () {
+      expect(
+        sampPolicy(const ['200']).canOpenRoute(RoutesConstant.authorizationSPK),
+        isTrue,
+      );
+    });
+
+    test('Booking-only level cannot open privileged routes', () {
+      final policy = MenuAccessPolicy(
+        entryLevelId: '50',
+        companyCode: 'SAMP',
+        headerList: const ['TOOLS'],
+        subHeaderList: const ['000', '003', '100', '200', '300', '400'],
+      );
+
+      for (final route in MenuAccessPolicy.privilegedRoutes.keys) {
+        expect(policy.canOpenRoute(route), isFalse, reason: route);
+      }
+    });
+
+    test('Unlisted routes are left alone', () {
+      expect(sampPolicy(const []).canOpenRoute(RoutesConstant.menu), isTrue);
+    });
+  });
+
+  group('MenuAccessPolicy - Authorization, Information, Tools per PT', () {
+    MenuAccessPolicy policyOn(String companyCode) => MenuAccessPolicy(
+          entryLevelId: '15',
+          companyCode: companyCode,
+          headerList: const ['AUTHORIZATION'],
+          subHeaderList: const ['200', '203'],
+        );
+
+    test('Approval Dashboard opens on STSJ only', () {
+      expect(policyOn('STSJ').canViewAuthorizationItem('203'), isTrue);
+      expect(
+        policyOn('STSJ').canOpenRoute(RoutesConstant.approvaldashboard),
+        isTrue,
+      );
+
+      for (final company in ['SAMP', 'RSSM', '']) {
+        expect(policyOn(company).canViewAuthorizationItem('203'), isFalse);
+        expect(
+          policyOn(company).canOpenRoute(RoutesConstant.approvaldashboard),
+          isFalse,
+          reason: company,
+        );
+        expect(policyOn(company).canViewAuthorizationItem('200'), isTrue);
+      }
+    });
+  });
+
+  group('MenuAccessPolicy - locked categories', () {
+    test('Only categories with a viewable menu are unlocked', () {
+      final headers = MenuAccessPolicy.allowedCategories([
+        _access('DASHBOARD', '000'),
+        _access('INFORMATION', '300', allowView: 0),
+        _access('TOOLS', '400', allowView: 0),
+        _access('TOOLS', '401'),
+      ]);
+
+      expect(headers, ['DASHBOARD', 'TOOLS']);
+
+      final policy = MenuAccessPolicy(
+        entryLevelId: '15',
+        companyCode: 'STSJ',
+        headerList: headers,
+        subHeaderList: const ['000', '401'],
+      );
+      expect(policy.canViewCategory('INFORMATION'), isFalse);
+      expect(policy.canViewCategory('TOOLS'), isTrue);
+    });
+  });
+
+  group('MenuAccessPolicy - Ganti Koordinat', () {
+    MenuAccessPolicy policyFor(String companyCode, {String level = '00'}) =>
+        MenuAccessPolicy(
+          entryLevelId: level,
+          companyCode: companyCode,
+          headerList: const [],
+          subHeaderList: const [],
+        );
+
+    bool isListed(MenuAccessPolicy policy) => policy.canViewItem(
+          categoryKey: 'TOOLS',
+          routeName: RoutesConstant.gantiKoordinat,
+          accessCode: MenuAccessPolicy.gantiKoordinatAccessCode,
+        );
+
+    test('Is a Tools menu for any user working in STSJ', () {
+      for (final level in ['00', '36', '41', '53']) {
+        final policy = policyFor('STSJ', level: level);
+        expect(isListed(policy), isTrue);
+        expect(policy.canViewCategory('TOOLS'), isTrue);
+        expect(policy.canOpenRoute(RoutesConstant.gantiKoordinat), isTrue);
+      }
+      // It unlocks Tools without granting the other Tools menus.
+      expect(policyFor('STSJ').canOpenRoute(RoutesConstant.service), isFalse);
+    });
+
+    test('Stays closed on other companies and for booking-only users', () {
+      for (final policy in [
+        policyFor('SAMP'),
+        policyFor('RSSM'),
+        policyFor(''),
+        policyFor('STSJ', level: '50'),
+      ]) {
+        expect(isListed(policy), isFalse);
+        expect(policy.canViewCategory('TOOLS'), isFalse);
+        expect(policy.canOpenRoute(RoutesConstant.gantiKoordinat), isFalse);
+      }
     });
   });
 }

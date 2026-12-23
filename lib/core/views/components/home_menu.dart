@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stsj/core/config/menu_access_policy.dart';
 import 'package:stsj/core/providers/Provider.dart';
 import 'package:stsj/core/models/AuthModel/Auth_Model.dart';
+import 'package:stsj/core/models/AuthModel/user_access.dart';
 import 'package:stsj/global/function.dart';
 import 'package:stsj/global/theme/app_theme.dart';
 import 'package:stsj/router/router_const.dart';
@@ -179,83 +180,74 @@ class HomeMenuComponent extends HookWidget {
     String route,
     String companyCode,
   ) async {
+    final target = await state.findCompanyAccess(companyCode);
+    final access = target == null
+        ? <ModelUserAccess>[]
+        : await state.fetchUserAccess(companyCode, target.accessId);
+    print('Access length: ${access.length}');
+
+    // Change nothing unless the target PT grants access, so the previous PT's
+    // menus never appear under the new company name.
+    if (target == null || access.isEmpty) {
+      if (context.mounted) {
+        GlobalFunction.showSnackbar(
+          context,
+          'Mohon maaf, menu ini tidak dapat anda akses.',
+        );
+      }
+      return;
+    }
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     state.setStaticMenuNotifier('');
     loginpt.setPT(companyCode);
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    // print('Company Name: ${prefs.getString('CompanyName')}');
-    for (var data in state.getUserCompanyAccList) {
-      print('${data.pt} - $companyCode');
-      if (data.pt.toUpperCase() == companyCode.toUpperCase()) {
-        state.entryLevelId = data.accessId;
-        await prefs.setString('EntryLevelID', data.accessId);
-        await prefs.setString('EntryLevelName', data.accessName);
-        await prefs.setString('CompanyName', companyCode);
-      }
-    }
+    await prefs.setString('EntryLevelID', target.accessId);
+    await prefs.setString('EntryLevelName', target.accessName);
     await prefs.setString('CompanyName', companyCode);
 
-    state.entryLevelId = prefs.getString('EntryLevelID') ?? '';
-    state.entryLevelName = prefs.getString('EntryLevelName') ?? '';
+    state.entryLevelId = target.accessId;
+    state.entryLevelName = target.accessName;
     state.setCompanyName(companyCode);
 
-    state.fetchUserAccess(companyCode, state.getEntryLevelId).then((access) async {
-      print('Access length: ${access.length}');
+    // ~:Get Branches:~
+    await state.fetchSipSalesBranches(companyCode);
+    await state.readCompanyAuthorization();
 
-      // ~:Get Branches:~
-      await state.fetchSipSalesBranches(companyCode);
-      await state.readCompanyAuthorization();
-      if (access.isNotEmpty) {
-        state.userAccessList.clear();
-        state.userAccessList.addAll(access);
+    state.userAccessList.clear();
+    state.userAccessList.addAll(access);
 
-        final policy = MenuAccessPolicy.fromState(
-          state,
-          fallbackCompany: companyCode,
-        );
-        state.setStaticMenuNotifier(policy.resolveInitialMenu(access));
+    final policy = MenuAccessPolicy.fromState(
+      state,
+      fallbackCompany: companyCode,
+    );
+    state.setStaticMenuNotifier(policy.resolveInitialMenu(access));
 
-        state.headerList.clear();
-        state.headerList.addAll(access.map((e) => e.category).toSet().toList());
-        state.headerList.addAll(access.map((e) {
-          if (e.isAllowView == 1) {
-            return e.category;
-          } else {
-            return '-';
-          }
-        }).toList());
+    state.headerList.clear();
+    state.headerList.addAll(MenuAccessPolicy.allowedCategories(access));
 
-        // print('Header list length: ${state.headerList.length}');
-        if (state.headerList.isEmpty) {
-          state.headerList.add('dashboard');
-        }
-        await prefs.setStringList('header', state.headerList);
+    // print('Header list length: ${state.headerList.length}');
+    if (state.headerList.isEmpty) {
+      state.headerList.add('dashboard');
+    }
+    await prefs.setStringList('header', state.headerList);
 
-        state.subHeaderList.clear();
-        state.subHeaderList.addAll(access.map((e) {
-          if (e.isAllowView == 1) {
-            return e.menuNumber;
-          } else {
-            return '-';
-          }
-        }));
-
-        await prefs.setStringList('subheader', state.subHeaderList);
-
-        print('~:List of Sub Header:~');
-        for (var value in state.getSubHeaderList) {
-          print(value);
-        }
-
-        if (context.mounted) context.goNamed(route);
+    state.subHeaderList.clear();
+    state.subHeaderList.addAll(access.map((e) {
+      if (e.isAllowView == 1) {
+        return e.menuNumber;
       } else {
-        if (context.mounted) {
-          GlobalFunction.showSnackbar(
-            context,
-            'Mohon maaf, menu ini tidak dapat anda akses.',
-          );
-        }
+        return '-';
       }
-    });
+    }));
+
+    await prefs.setStringList('subheader', state.subHeaderList);
+
+    print('~:List of Sub Header:~');
+    for (var value in state.getSubHeaderList) {
+      print(value);
+    }
+
+    if (context.mounted) context.goNamed(route);
   }
 
   Widget _buildMenuIcon(

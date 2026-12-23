@@ -303,11 +303,17 @@ void main() {
       await tester.tap(find.text('CARI DATA'));
       await tester.pumpAndSettle();
 
-      expect(find.text('TGL SISTEM'), findsOneWidget);
+      // One column for the workshop and the transaction date, and no
+      // system date (2026-12-11).
+      expect(find.text('BENGKEL / TGL TRANSAKSI'), findsOneWidget);
+      expect(find.text('TGL TRANSAKSI'), findsNothing);
+      expect(find.text('TGL SISTEM'), findsNothing);
+      expect(find.textContaining('Des 2026'), findsNothing);
+      expect(find.text('BENGKEL 1'), findsWidgets);
       expect(find.text('TEST MEMBER 1'), findsOneWidget);
       // Rows without an email show a dash instead of a blank.
       expect(find.text('-'), findsWidgets);
-      expect(find.text('22-04-2026'), findsWidgets);
+      expect(find.text('22 Apr 2026'), findsNWidgets(6));
       // 6 rows, 3 different members and 2 different workshops.
       expect(find.text('6'), findsWidgets);
       expect(find.text('Member Unik'), findsOneWidget);
