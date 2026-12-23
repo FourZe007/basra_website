@@ -208,7 +208,7 @@ class RouterSettings {
                 redirect: _guard(RoutesConstant.approvaldashboard),
                 path: 'approvaldashboard',
                 pageBuilder: (context, state) {
-                  return MaterialPage(child: DashboardApprovalPage(0, "51", "98", "STSJ", GlobalVar.userid, GlobalVar.username));
+                  return MaterialPage(child: DashboardApprovalPage(0, GlobalVar.branch, "98", "STSJ", GlobalVar.userid, GlobalVar.username));
                 },
               ),
               GoRoute(

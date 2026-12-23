@@ -233,6 +233,11 @@ class _ApprovalListUpLimitPageState extends State<ApprovalListUpLimitPage> {
       FlagA3: _i(item['FlagA3']),
       FlagA4: _i(item['FlagA4']),
       FlagA5: _i(item['FlagA5']),
+      StatusDateA1: item['StatusDateA1'],
+      StatusDateA2: item['StatusDateA2'],
+      StatusDateA3: item['StatusDateA3'],
+      StatusDateA4: item['StatusDateA4'],
+      StatusDateA5: item['StatusDateA5'],
       ApprovalLevel: level,
       Detail: _toDetailList(item['Detail']),
     );
@@ -242,6 +247,11 @@ class _ApprovalListUpLimitPageState extends State<ApprovalListUpLimitPage> {
     if (!mounted) return;
     setState(() => _isLoading = true);
 
+    String branch = widget.branch;
+    if (widget.UserName == 'MULYONO' || widget.UserName == 'CAHYA SUNJAYA' || widget.UserName == 'LUIS') {
+      branch = '';
+    }
+
     try {
       // widget.UserName = 'LAURENTIUS PANTORO';
       debugPrint("Branch ${widget.branch}");
@@ -249,7 +259,7 @@ class _ApprovalListUpLimitPageState extends State<ApprovalListUpLimitPage> {
 
       final body = jsonEncode({
         'CompanyID': widget.KodePerusahaan,
-        'Branch': widget.branch,
+        'Branch': branch,
         'Shop': '98',
         'UserID': widget.UserName,
         'BeginDate': '',

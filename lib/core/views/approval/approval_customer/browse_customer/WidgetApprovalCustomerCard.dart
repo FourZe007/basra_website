@@ -78,7 +78,7 @@ class _ApprovalCardState extends State<ApprovalCard> {
                 Row(
                   children: [
                     Expanded(child: _info('Nama Owner', item.NamaOwner)),
-                    Expanded(child: _info('Tanggal', item.TanggalDibuat)),
+                    Expanded(child: _info('Tanggal Diajukan', item.SubmitDate)),
                     const Icon(Icons.chevron_right, color: Colors.black45),
                   ],
                 ),

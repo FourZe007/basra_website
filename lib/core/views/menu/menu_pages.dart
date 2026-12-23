@@ -102,7 +102,7 @@ class _MenuPagesState extends State<MenuPages> with AutomaticKeepAliveClientMixi
           content = const ToolsMenuComponent();
         } else if (resolvedMenu == 'approval') {
           debugPrint("isi resolved menu else ${GlobalVar.username}");
-          content = DashboardApprovalPage(0, "51", "98", "STSJ", GlobalVar.userid, GlobalVar.username);
+          content = DashboardApprovalPage(0, GlobalVar.branch, "98", "STSJ", GlobalVar.userid, GlobalVar.username);
         } else {
           content = _buildWelcomePanel(context, state);
         }

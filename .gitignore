@@ -44,3 +44,7 @@ app.*.map.json
 /android/app/release
 # Widget Preview related
 .widget_preview/
+linux/flutter/generated_plugins.cmake
+macos/Flutter/GeneratedPluginRegistrant.swift
+pubspec.lock
+windows/flutter/generated_plugins.cmake

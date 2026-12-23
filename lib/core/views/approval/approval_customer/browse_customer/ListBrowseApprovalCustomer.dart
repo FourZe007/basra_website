@@ -182,6 +182,7 @@ class _ApprovalListCustomerPageState extends State<ApprovalListCustomerPage> {
         NamaToko: _s(item['ShopName']),
         NamaOwner: _s(item['OwnerName']),
         TanggalDibuat: _s(item['SysDate']),
+        SubmitDate: _s(item['SubmitDate']),
         StatusName: _s(item['StatusName']),
         NoPelanggan: 'PATEN',
         NoTelepon: _s(item['PhoneNo']),
@@ -219,6 +220,16 @@ class _ApprovalListCustomerPageState extends State<ApprovalListCustomerPage> {
         FlagA4: _i(item['FlagA4']),
         FlagA5: _i(item['FlagA5']),
         UserIDPengajuan: item['UserID'],
+        StatusDateA1: item['StatusDateA1'],
+        StatusDateA2: item['StatusDateA2'],
+        StatusDateA3: item['StatusDateA3'],
+        StatusDateA4: item['StatusDateA4'],
+        StatusDateA5: item['StatusDateA5'],
+        ShopProvince: item['ShopProvince'],
+        ShopDistrict: item['ShopDistrict'],
+        ShopSubDistrict: item['ShopSubDistrict'],
+        ShopVillage: item['ShopVillage'],
+        ShopPostalCode: item['ShopPostalCode'],
         ApprovalLevel: level);
   }
 
@@ -230,10 +241,16 @@ class _ApprovalListCustomerPageState extends State<ApprovalListCustomerPage> {
       // widget.UserName = 'LAURENTIUS PANTORO';
       debugPrint("Branch ${widget.branch}");
       debugPrint("Shop ${widget.shop}");
+      debugPrint("username ${widget.UserName}");
+
+      String branch = widget.branch;
+      if (widget.UserName == 'MULYONO' || widget.UserName == 'CAHYA SUNJAYA' || widget.UserName == 'LUIS') {
+        branch = '';
+      }
 
       final body = jsonEncode({
         'CompanyID': widget.KodePerusahaan,
-        'Branch': widget.branch,
+        'Branch': branch,
         'Shop': '98',
         'UserID': widget.UserName,
         'BeginDate': '',

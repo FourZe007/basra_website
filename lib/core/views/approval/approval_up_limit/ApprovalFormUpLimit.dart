@@ -11,7 +11,7 @@ const _green = Color(0xFF2E9E5B);
 const _red = Color(0xFFE53935);
 const _border = Color(0xFFE6E8EE);
 
-String _rupiah(double v) {
+String rupiah(double v) {
   final s = v.round().toString();
   final buf = StringBuffer();
   for (int i = 0; i < s.length; i++) {
@@ -39,6 +39,10 @@ class _ApprovalDetailPageState extends State<ApprovalDetailPage> {
   bool _isSubmitting = false;
   bool _isLoading = true;
   CustomerInformation? custinfor;
+  List<Map<String, dynamic>> _dataHistoryCustomer = [];
+  List<Map<String, dynamic>> _dataPiutangCustomer = [];
+  double TOmzet = 0.0;
+  double AOmzet = 0.0;
 
   List<Map<String, dynamic>> _buildSteps() {
     final raw = <Map<String, dynamic>>[
@@ -92,6 +96,76 @@ class _ApprovalDetailPageState extends State<ApprovalDetailPage> {
   void initState() {
     super.initState();
     _loadData();
+    _loadHistoryCustomer();
+    _loadPiutangCustomer();
+  }
+
+  Future<void> _loadHistoryCustomer() async {
+    if (!mounted) return;
+    setState(() => _isLoading = true);
+
+    try {
+      final body = jsonEncode({"CompanyID": "STSJ", "CustomerID": widget.item.CustomerID});
+      final response = await http
+          .post(
+            Uri.parse('https://wsip.yamaha-jatim.co.id:2448/SIS/CustomerMT/BrowseCustomerDetail'),
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(const Duration(seconds: 60));
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      final List list = decoded['Data'] ?? [];
+
+      if (list.isNotEmpty) {
+        final first = list.first as Map<String, dynamic>;
+        final List detail = first['Detail'] ?? [];
+
+        if (!mounted) return;
+        setState(() {
+          TOmzet = first['TOmzet'];
+          AOmzet = first['AOmzet'];
+          _dataHistoryCustomer =
+              detail.map((e) => Map<String, dynamic>.from(e as Map)).where((d) => (d['Bulan'] ?? '').toString().trim().isNotEmpty).toList();
+        });
+      }
+    } catch (e) {
+      debugPrint("error load history: $e");
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _loadPiutangCustomer() async {
+    if (!mounted) return;
+    setState(() => _isLoading = true);
+
+    try {
+      final body = jsonEncode({"CompanyID": "STSJ", "CustomerID": widget.item.CustomerID});
+      final response = await http
+          .post(
+            Uri.parse('https://wsip.yamaha-jatim.co.id:2448/SIS/CustomerMT/BrowseCustomerAR'),
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(const Duration(seconds: 60));
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      final List list = decoded['Data'] ?? [];
+
+      if (list.isNotEmpty) {
+        if (!mounted) return;
+        setState(() {
+          _dataPiutangCustomer =
+              list.map((e) => Map<String, dynamic>.from(e as Map)).where((d) => (d['TransNo'] ?? '').toString().trim().isNotEmpty).toList();
+        });
+      }
+      debugPrint("isi list data piutang customer $_dataPiutangCustomer");
+    } catch (e) {
+      debugPrint("error load Piutang: $e");
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   Future<void> _loadData() async {
@@ -223,6 +297,10 @@ class _ApprovalDetailPageState extends State<ApprovalDetailPage> {
                   item: widget.item,
                   _isLoading,
                   custinfor: custinfor,
+                  dataHistoryCustomer: _dataHistoryCustomer,
+                  dataPiutangCustomer: _dataPiutangCustomer,
+                  TOmzet: TOmzet,
+                  AOmzet: AOmzet,
                 )),
                 if (widget.item.ApprovalLevel > 0 && widget.item.StatusName == 'SUBMITTED')
                   ApprovalActions(
@@ -418,8 +496,19 @@ class ApprovalProgress extends StatelessWidget {
 class ApprovalTabs extends StatelessWidget {
   final ApprovalUpLimitItem item;
   final CustomerInformation? custinfor;
+  final List<Map<String, dynamic>> dataHistoryCustomer;
+  final List<Map<String, dynamic>> dataPiutangCustomer;
+  final double TOmzet;
+  final double AOmzet;
   bool isLoading;
-  ApprovalTabs(this.isLoading, {super.key, required this.item, required this.custinfor});
+  ApprovalTabs(this.isLoading,
+      {super.key,
+      required this.item,
+      required this.custinfor,
+      required this.dataHistoryCustomer,
+      required this.dataPiutangCustomer,
+      required this.TOmzet,
+      required this.AOmzet});
 
   @override
   Widget build(BuildContext context) {
@@ -452,7 +541,7 @@ class ApprovalTabs extends StatelessWidget {
                   title: 'INFORMASI PELANGGAN',
                   child: _customerInfo(custinfor, isLoading),
                 ),
-                _historyCard(item),
+                _historyCard(),
 
                 _pengajuanCard(item),
 
@@ -465,23 +554,6 @@ class ApprovalTabs extends StatelessWidget {
       ),
     );
   }
-
-  // ====== DATA CONTOH (ganti dengan data dari API/model) ======
-  final List<Map<String, String>> _histori = const [
-    {'bulan': "Jun'24", 'omset': '124,0 jt', 'deposit': '23,4 jt', 'retur': '12,3 jt', 'limit': '75 jt', 'util': '28%'},
-    {'bulan': "May'24", 'omset': '136,7 jt', 'deposit': '25,7 jt', 'retur': '15,1 jt', 'limit': '75 jt', 'util': '35%'},
-    {'bulan': "Apr'24", 'omset': '148,9 jt', 'deposit': '28,1 jt', 'retur': '16,3 jt', 'limit': '75 jt', 'util': '38%'},
-    {'bulan': "Mar'24", 'omset': '165,3 jt', 'deposit': '31,2 jt', 'retur': '16,2 jt', 'limit': '75 jt', 'util': '42%'},
-    {'bulan': "Feb'24", 'omset': '178,9 jt', 'deposit': '32,6 jt', 'retur': '17,8 jt', 'limit': '75 jt', 'util': '47%'},
-    {'bulan': "Jan'24", 'omset': '192,4 jt', 'deposit': '35,1 jt', 'retur': '18,9 jt', 'limit': '75 jt', 'util': '51%'},
-  ];
-
-  final List<Map<String, String>> _approvalSteps = const [
-    {'title': 'Pengajuan dibuat', 'by': 'Sales - Budi', 'date': '01 Jul 2024, 09:15', 'status': 'done'},
-    {'title': 'Approval Sales Manager', 'by': 'Andi Wijaya', 'date': '01 Jul 2024, 13:40', 'status': 'done'},
-    {'title': 'Approval Regional Manager', 'by': 'Siti Rahma', 'date': 'Menunggu', 'status': 'pending'},
-    {'title': 'Approval Finance', 'by': '-', 'date': '-', 'status': 'waiting'},
-  ];
 
   Widget _sectionCard({
     required IconData icon,
@@ -616,7 +688,7 @@ class ApprovalTabs extends StatelessWidget {
     );
   }
 
-  Widget _historyCard(ApprovalUpLimitItem item) {
+  Widget _historyCard() {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), // 32 bawah supaya tidak mepet
       child: Column(
@@ -624,7 +696,13 @@ class ApprovalTabs extends StatelessWidget {
           _sectionCard(
             icon: Icons.history,
             title: 'HISTORI TRANSAKSI PENJUALAN',
-            child: _historiTable(),
+            child: _historiTable(true),
+          ),
+          const SizedBox(height: 12),
+          _sectionCard(
+            icon: Icons.receipt_long_rounded,
+            title: 'HISTORI TRANSAKSI PIUTANG',
+            child: _historiTable(false),
           ),
         ],
       ),
@@ -632,72 +710,100 @@ class ApprovalTabs extends StatelessWidget {
   }
 
 // ---------- 2. Histori transaksi ----------
-  Widget _historiTable() {
+  Widget _historiTable(bool isHistory) {
     const head = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.black54);
     const cell = TextStyle(fontSize: 12);
+
+    Widget c(String text, TextStyle style, {TextAlign align = TextAlign.left}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          child: Text(text, style: style, textAlign: align),
+        );
+
+    // Flex untuk histori (pas layar), Fixed untuk piutang (bisa digeser)
+    final widths = isHistory
+        ? const <int, TableColumnWidth>{
+            0: FlexColumnWidth(1.2), // Bulan
+            1: FlexColumnWidth(1.5), // Omset
+            2: FlexColumnWidth(1.2), // Retur
+          }
+        : const <int, TableColumnWidth>{
+            0: FlexColumnWidth(1.3), // No Nota
+            1: FlexColumnWidth(1.2), // Piutang
+            2: FlexColumnWidth(1.2), // Jatuh tempo
+            3: FlexColumnWidth(1.2), // Tanggal Bayar
+            4: FlexColumnWidth(0.6), // OD
+          };
+
+    final headers = isHistory
+        ? [
+            c('Bulan', head),
+            c('Omset (Rp)', head, align: TextAlign.right),
+            c('Retur (Rp)', head, align: TextAlign.right),
+          ]
+        : [
+            c('No Nota', head, align: TextAlign.center),
+            c('Piutang', head, align: TextAlign.center),
+            c('Jatuh tempo', head, align: TextAlign.center),
+            c('Tanggal Bayar', head, align: TextAlign.center),
+            c('OD', head, align: TextAlign.center),
+          ];
+
+    final table = Table(
+      columnWidths: widths,
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      children: [
+        TableRow(
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: Colors.grey.shade300)),
+          ),
+          children: headers,
+        ),
+        if (isHistory)
+          ...dataHistoryCustomer.map(
+            (e) => TableRow(
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+              ),
+              children: [
+                c(e['Bulan']!, cell),
+                c(rupiah(e['Omzet']), cell, align: TextAlign.right),
+                c(rupiah(e['Retur']), cell, align: TextAlign.right),
+              ],
+            ),
+          )
+        else
+          ...dataPiutangCustomer.map(
+            (r) => TableRow(
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+              ),
+              children: [
+                c(r['TransNo'], cell, align: TextAlign.center), // sesuaikan field
+                c(rupiah(r['Amount']), cell, align: TextAlign.center),
+                c(r['DueDate'], cell, align: TextAlign.center),
+                c(r['ReceiveDate'], cell, align: TextAlign.center),
+                c(r['OD'].toString(), cell, align: TextAlign.center),
+              ],
+            ),
+          ),
+      ],
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            headingRowHeight: 36,
-            dataRowMinHeight: 36,
-            dataRowMaxHeight: 40,
-            columnSpacing: 22,
-            horizontalMargin: 4,
-            columns: const [
-              DataColumn(label: Text('Bulan', style: head)),
-              DataColumn(label: Text('Omset (Rp)', style: head)),
-              DataColumn(label: Text('Deposit (Rp)', style: head)),
-              DataColumn(label: Text('Retur (Rp)', style: head)),
-              DataColumn(label: Text('Limit Saat Itu', style: head)),
-              DataColumn(label: Text('Utilisasi', style: head)),
-            ],
-            rows: _histori
-                .map((e) => DataRow(cells: [
-                      DataCell(Text(e['bulan']!, style: cell)),
-                      DataCell(Text(e['omset']!, style: cell)),
-                      DataCell(Text(e['deposit']!, style: cell)),
-                      DataCell(Text(e['retur']!, style: cell)),
-                      DataCell(Text(e['limit']!, style: cell)),
-                      DataCell(Text(e['util']!, style: cell)),
-                    ]))
-                .toList(),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.green.withOpacity(0.08),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
+        table,
+        if (isHistory) ...[
+          const SizedBox(height: 10),
+          Row(
             children: [
-              Icon(Icons.check_circle_outline, size: 16, color: Colors.green),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Rata-rata omzet 6 bulan terakhir: Rp 157.750.000',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.green),
-                ),
-              ),
+              Expanded(child: _statBox('TOTAL OMSET', rupiah(TOmzet))),
+              const SizedBox(width: 8),
+              Expanded(child: _statBox('RATA-RATA OMZET', rupiah(AOmzet))),
+              const SizedBox(width: 8),
             ],
           ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: _statBox('TOTAL OMSET', 'Rp 946.500.000')),
-            const SizedBox(width: 8),
-            Expanded(child: _statBox('RATA-RATA PER BULAN', 'Rp 157.750.000')),
-            const SizedBox(width: 8),
-            Expanded(child: _statBox('POIN KREDIT', '99%', sub: 'Sangat Baik')),
-          ],
-        ),
+        ],
       ],
     );
   }
@@ -727,10 +833,10 @@ class ApprovalTabs extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _groupLabel('Credit Limit YGP'),
-        _currentVsNew('Limit Saat ini', item.CurrentYGPLimit.toString(), 'Usulan Limit Baru', item.NewYGPLimit.toString()),
+        _currentVsNew('Limit Saat ini', rupiah(item.CurrentYGPLimit), 'Usulan Limit Baru', rupiah(item.NewYGPLimit)),
         const SizedBox(height: 14),
         _groupLabel('Credit Limit Oli'),
-        _currentVsNew('Limit Saat ini', item.CurrentOilLimit.toString(), 'Usulan Limit Baru', item.NewOilLimit.toString()),
+        _currentVsNew('Limit Saat ini', rupiah(item.CurrentOilLimit), 'Usulan Limit Baru', rupiah(item.NewOilLimit)),
         const SizedBox(height: 14),
         _groupLabel('Diskon (%)'),
         _currentVsNew('Diskon Saat ini', item.CurrentBasicDisc.toString(), 'Usulan Diskon Baru', item.NewBasicDisc.toString()),
@@ -771,72 +877,6 @@ class ApprovalTabs extends StatelessWidget {
     );
   }
 
-// ---------- 4. Riwayat progress approval ----------
-  Widget _approvalTimeline() {
-    return Column(
-      children: List.generate(_approvalSteps.length, (i) {
-        final s = _approvalSteps[i];
-        final isLast = i == _approvalSteps.length - 1;
-        final status = s['status']!;
-
-        final Color color = status == 'done'
-            ? Colors.green
-            : status == 'pending'
-                ? Colors.orange
-                : Colors.grey;
-        final IconData icon = status == 'done'
-            ? Icons.check
-            : status == 'pending'
-                ? Icons.hourglass_top
-                : Icons.circle_outlined;
-
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: 32,
-                child: Column(
-                  children: [
-                    Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        color: color.withOpacity(0.15),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: color),
-                      ),
-                      child: Icon(icon, size: 14, color: color),
-                    ),
-                    if (!isLast)
-                      Expanded(
-                        child: Container(width: 2, color: color.withOpacity(0.3)),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(s['title']!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 2),
-                      Text(s['by']!, style: const TextStyle(fontSize: 12, color: Colors.black54)),
-                      Text(s['date']!, style: TextStyle(fontSize: 11, color: color)),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }),
-    );
-  }
-
 // Helper: taruh di dekat _isApproved. Sesuaikan kalau _isApproved kamu
 // membaca nilai selain 'A' (misalnya 'APPROVED').
   bool _isRejected(dynamic v) {
@@ -856,26 +896,36 @@ class ApprovalTabs extends StatelessWidget {
       },
       {
         'title': 'Review Manager Area',
+        'subtitle': item.A1UserID,
+        'date': item.StatusDateA1,
         'done': _isApproved(item.StatusA1),
         'rejected': _isRejected(item.StatusA1),
       },
       {
         'title': 'Review Finance',
+        'subtitle': item.A2UserID,
+        'date': item.StatusDateA2,
         'done': _isApproved(item.StatusA2),
         'rejected': _isRejected(item.StatusA2),
       },
       {
         'title': 'Review GM I',
+        'subtitle': item.A3UserID,
+        'date': item.StatusDateA3,
         'done': _isApproved(item.StatusA3),
         'rejected': _isRejected(item.StatusA3),
       },
       {
         'title': 'Review GM II',
+        'subtitle': item.A4UserID,
+        'date': item.StatusDateA4,
         'done': _isApproved(item.StatusA4),
         'rejected': _isRejected(item.StatusA4),
       },
       {
         'title': 'Final Review Direktur',
+        'subtitle': item.A5UserID,
+        'date': item.StatusDateA5,
         'done': _isApproved(item.StatusA5),
         'rejected': _isRejected(item.StatusA5),
       },
@@ -921,9 +971,9 @@ class ApprovalTabs extends StatelessWidget {
         final String subtitle = first
             ? (s['subtitle'] ?? '-')
             : status == 3
-                ? 'Rejected'
-                : (done ? 'Approved' : 'Pending');
-        final String date = first ? (s['date'] ?? '-') : '-';
+                ? 'Ditolak oleh ${s['subtitle']}'
+                : (done ? 'Disetujui oleh ${s['subtitle']}' : 'Menunggu');
+        final String date = s['date'] ?? '-';
 
         // badge untuk step selesai / proses / ditolak
         Widget? badge;

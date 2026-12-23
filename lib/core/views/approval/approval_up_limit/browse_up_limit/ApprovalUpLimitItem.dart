@@ -46,6 +46,12 @@ class ApprovalUpLimitItem {
 
   final int ApprovalLevel;
 
+  final String StatusDateA1;
+  final String StatusDateA2;
+  final String StatusDateA3;
+  final String StatusDateA4;
+  final String StatusDateA5;
+
   final List<DetailOmzet> Detail;
 
   ApprovalUpLimitItem({
@@ -82,6 +88,11 @@ class ApprovalUpLimitItem {
     required this.FlagA4,
     required this.FlagA5,
     required this.Detail,
+    required this.StatusDateA1,
+    required this.StatusDateA2,
+    required this.StatusDateA3,
+    required this.StatusDateA4,
+    required this.StatusDateA5,
     this.ApprovalLevel = 0,
   });
 }

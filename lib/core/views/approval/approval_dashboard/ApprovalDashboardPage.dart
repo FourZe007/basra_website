@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:html' as html; // hanya jalan di Flutter web
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'package:stsj/core/views/approval/approval_customer/browse_customer/ListB
 import 'package:stsj/core/views/approval/approval_customer/form_customer/ApprovalFormPage.dart';
 import 'package:stsj/core/views/approval/approval_dashboard/ApprovalCustomerDashboard.dart';
 import 'package:stsj/core/views/approval/approval_dashboard/ApprovalUpLimitDashboard.dart';
+import 'package:stsj/core/views/approval/approval_dashboard/ExportFileExcel.dart';
 import 'package:stsj/core/views/approval/approval_dashboard/RingkasanApproval.dart';
 import 'package:stsj/core/views/approval/approval_up_limit/browse_up_limit/ApprovalUpLimitItem.dart';
 import 'package:stsj/core/views/approval/approval_up_limit/browse_up_limit/ListBrowseUpLimit.dart';
@@ -182,10 +184,14 @@ class _DashboardApprovalPageState extends State<DashboardApprovalPage> {
   Future<void> _fetchDataUpLimit() async {
     try {
       // TODO: ganti dengan URL API kamu
+      String branch = widget.branch;
+      if (widget.UserID == 'MULYONO' || widget.UserID == 'CAHYA SUNJAYA' || widget.UserID == 'LUIS') {
+        branch = '';
+      }
       debugPrint("Kode Perusahaan dashboard fetch data up limit ${widget.KodePerusahaan}");
       final body = jsonEncode({
         "CompanyID": widget.KodePerusahaan,
-        "Branch": widget.branch,
+        "Branch": branch,
         "Shop": "98",
         "UserID": widget.UserID,
         "BeginDate": "",
@@ -263,6 +269,11 @@ class _DashboardApprovalPageState extends State<DashboardApprovalPage> {
                     FlagA3: e['FlagA3'],
                     FlagA4: e['FlagA4'],
                     FlagA5: e['FlagA5'],
+                    StatusDateA1: e['StatusDateA1'],
+                    StatusDateA2: e['StatusDateA2'],
+                    StatusDateA3: e['StatusDateA3'],
+                    StatusDateA4: e['StatusDateA4'],
+                    StatusDateA5: e['StatusDateA5'],
                     Detail: _toDetailList(e['Detail']),
                   ))
               .toList();
@@ -366,9 +377,15 @@ class _DashboardApprovalPageState extends State<DashboardApprovalPage> {
     try {
       // TODO: ganti dengan URL API kamu
       debugPrint("Kode Perusahaan dashboard ${widget.KodePerusahaan}");
+      debugPrint("widget branch ${widget.branch}");
+
+      String branch = widget.branch;
+      if (widget.UserID == 'MULYONO' || widget.UserID == 'CAHYA SUNJAYA' || widget.UserID == 'LUIS') {
+        branch = '';
+      }
       final body = jsonEncode({
         "CompanyID": widget.KodePerusahaan,
-        "Branch": widget.branch,
+        "Branch": branch,
         "Shop": "98",
         "UserID": widget.UserID,
         "BeginDate": "",
@@ -418,49 +435,59 @@ class _DashboardApprovalPageState extends State<DashboardApprovalPage> {
         setState(() {
           _ApprovalCustomerBaru = _rawS
               .map((e) => ApprovalItem(
-                    NomorNumerator: e['Numerator'],
-                    NamaToko: e['ShopName'],
-                    NamaOwner: e['OwnerName'],
-                    TanggalDibuat: e['SysDate'],
-                    StatusName: e['StatusName'],
-                    NoPelanggan: 'PATEN',
-                    NoTelepon: e['PhoneNo'],
-                    NPWP: e['NPWPNo'],
-                    StatusToko: e['ShopOwnerStatusName'] == 'KONTRAKAN' ? 'Kontrakan' : 'Milik Sendiri',
-                    FotoKTPBase64: '',
-                    FotoNPWPBase64: '',
-                    FotoTokoBase64: '',
-                    AlamatToko: e['ShopAddress'],
-                    AlamatRumah: e['OwnerHomeAddress'],
-                    StatusRumah: e['HomeOwnerStatusName'] == 'KONTRAKAN' ? 'Kontrakan' : 'Milik Sendiri',
-                    OmzetYGP: e['YGPOmzet'],
-                    OmzetOil: e['OilOmzet'],
-                    TargetYGP: e['YGPTarget'],
-                    TargetOil: e['OilTarget'],
-                    BasicDisc: e['BasicDisc'],
-                    LimitYGP: e['YGPLimit'],
-                    LimitOli: e['OilLimit'],
-                    FootNotes: e['Footnotes'],
-                    C_TOP: e['C_TOP'],
-                    Status: e['Status'],
-                    StatusManagerArea: e['StatusA1'],
-                    StatusFinance: e['StatusA2'],
-                    StatusGM1: e['StatusA3'],
-                    StatusGM2: e['StatusA4'],
-                    StatusDirektur: e['StatusA5'],
-                    A1UserID: e['A1UserID'],
-                    A2UserID: e['A2UserID'],
-                    A3UserID: e['A3UserID'],
-                    A4UserID: e['A4UserID'],
-                    A5UserID: e['A5UserID'],
-                    FlagA1: e['FlagA1'],
-                    FlagA2: e['FlagA2'],
-                    FlagA3: e['FlagA3'],
-                    FlagA4: e['FlagA4'],
-                    FlagA5: e['FlagA5'],
-                    UserIDPengajuan: e['UserID'],
-                    ApprovalLevel: 0,
-                  ))
+                  NomorNumerator: e['Numerator'],
+                  NamaToko: e['ShopName'],
+                  NamaOwner: e['OwnerName'],
+                  TanggalDibuat: e['SysDate'],
+                  SubmitDate: e['SubmitDate'],
+                  StatusName: e['StatusName'],
+                  NoPelanggan: 'PATEN',
+                  NoTelepon: e['PhoneNo'],
+                  NPWP: e['NPWPNo'],
+                  StatusToko: e['ShopOwnerStatusName'] == 'KONTRAKAN' ? 'Kontrakan' : 'Milik Sendiri',
+                  FotoKTPBase64: '',
+                  FotoNPWPBase64: '',
+                  FotoTokoBase64: '',
+                  AlamatToko: e['ShopAddress'],
+                  AlamatRumah: e['OwnerHomeAddress'],
+                  StatusRumah: e['HomeOwnerStatusName'] == 'KONTRAKAN' ? 'Kontrakan' : 'Milik Sendiri',
+                  OmzetYGP: e['YGPOmzet'],
+                  OmzetOil: e['OilOmzet'],
+                  TargetYGP: e['YGPTarget'],
+                  TargetOil: e['OilTarget'],
+                  BasicDisc: e['BasicDisc'],
+                  LimitYGP: e['YGPLimit'],
+                  LimitOli: e['OilLimit'],
+                  FootNotes: e['Footnotes'],
+                  C_TOP: e['C_TOP'],
+                  Status: e['Status'],
+                  StatusManagerArea: e['StatusA1'],
+                  StatusFinance: e['StatusA2'],
+                  StatusGM1: e['StatusA3'],
+                  StatusGM2: e['StatusA4'],
+                  StatusDirektur: e['StatusA5'],
+                  A1UserID: e['A1UserID'],
+                  A2UserID: e['A2UserID'],
+                  A3UserID: e['A3UserID'],
+                  A4UserID: e['A4UserID'],
+                  A5UserID: e['A5UserID'],
+                  FlagA1: e['FlagA1'],
+                  FlagA2: e['FlagA2'],
+                  FlagA3: e['FlagA3'],
+                  FlagA4: e['FlagA4'],
+                  FlagA5: e['FlagA5'],
+                  UserIDPengajuan: e['UserID'],
+                  StatusDateA1: e['StatusDateA1'],
+                  StatusDateA2: e['StatusDateA2'],
+                  StatusDateA3: e['StatusDateA3'],
+                  StatusDateA4: e['StatusDateA4'],
+                  StatusDateA5: e['StatusDateA5'],
+                  ApprovalLevel: 0,
+                  ShopProvince: e['ShopProvince'],
+                  ShopDistrict: e['ShopDistrict'],
+                  ShopSubDistrict: e['ShopSubDistrict'],
+                  ShopVillage: e['ShopVillage'],
+                  ShopPostalCode: e['ShopPostalCode']))
               .toList();
         });
       } else {
@@ -508,6 +535,41 @@ class _DashboardApprovalPageState extends State<DashboardApprovalPage> {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
+                FilterExportSection(
+                  onChanged: (begin, end, jenis) {
+                    // opsional: simpan filter ke state
+                  },
+                  onExport: (begin, end, jenis) async {
+                    String tgl(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+                    String branch = widget.branch;
+                    if (widget.UserID == 'MULYONO' || widget.UserID == 'CAHYA SUNJAYA' || widget.UserID == 'LUIS') {
+                      branch = '';
+                    }
+                    final param = {
+                      'PT': 'STSJ',
+                      'ReportName': jenis == FilterExportSection.customerBaru
+                          ? 'REKAP PENGAJUAN CUSTOMER' // sesuaikan nama report-nya
+                          : 'REKAP PENGAJUAN LIMIT KREDIT CUSTOMER',
+                      'UserID': '',
+                      'Filter1': 'STSJ',
+                      'Filter2': branch,
+                      'Filter3': widget.shop,
+                      'Filter4': '', // asumsi: begin date
+                      'Filter5': tgl(begin), // asumsi: end date
+                      'Filter6': tgl(end),
+                      'Filter7': ''
+                    };
+
+                    final uri = Uri.https('basra.yamaha-jatim.co.id:2449', '/Report/ExportXls', {
+                      'PT': 'SIS',
+                      'Param': jsonEncode(param),
+                    });
+
+                    html.window.location.href = uri.toString();
+                  },
+                ),
+                const SizedBox(height: 16),
                 RingkasanApprovalSection(
                   filter: _filter,
                   all: _all,
