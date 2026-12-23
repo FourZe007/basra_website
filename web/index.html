@@ -13,8 +13,12 @@
 
     This is a placeholder for base href that will be replaced by the value of
     the `--base-href` argument provided to `flutter build`.
+
+    BASRA production build (served under /basra/):
+      flutter build web --base-href /basra/
+    Do not hardcode /basra/ here: it makes hot reload hang during development.
   -->
-  <base href="/basra/">
+  <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
